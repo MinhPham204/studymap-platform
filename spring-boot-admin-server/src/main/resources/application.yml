@@ -1,0 +1,10 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: spring-boot-admin-server
+
+logging:
+  level:
+    de.codecentric.boot.admin: DEBUG
