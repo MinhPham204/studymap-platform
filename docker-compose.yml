@@ -1,0 +1,318 @@
+services:
+  profile-db:
+    extends:
+      file: ./profile-service/docker-compose.db.yml
+      service: profile-db
+    networks:
+      - memap-network
+
+  redis:
+    image: redis:6.0
+    ports:
+      - "6382:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  rabbitmq:
+    image: rabbitmq:4.1.6-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  spring-boot-admin-server:
+    build: ./spring-boot-admin-server
+    container_name: spring-boot-admin-server
+    ports:
+      - "8095:8095"
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8095/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  profile-service:
+    build: ./profile-service
+    container_name: profile-service
+    ports:
+      - "8082:8082"
+    env_file:
+      - ./profile-service/.env
+    environment:
+      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://profile-db:5432/profile_service
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - PROFILE_SERVICE_URL=http://profile-service:8082/profile
+      - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+    depends_on:
+      profile-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8082/profile/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  roadmap-service:
+    build: ./roadmap-service
+    container_name: roadmap-service
+    ports:
+      - "8083:8083"
+      - "9083:9083"
+    env_file:
+      - ./roadmap-service/.env
+    environment:
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
+    depends_on:
+      redis:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  notification-service:
+    build: ./notification-serice
+    ports:
+      - "8091:8091"
+    env_file:
+      - ./notification-serice/.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8091/notification
+    depends_on:
+      redis:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8091/notification/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  storage-service:
+    build: ./storage-service
+    container_name: storage-service
+    ports:
+      - "8088:8088"
+    env_file:
+      - ./storage-service/.env
+    environment:
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - STORAGE_SERVICE_URL=http://storage-service:8088/storage
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+    depends_on:
+      spring-boot-admin-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8088/storage/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  hocuspocus-server:
+    build: ./hocuspocus-server
+    container_name: hocuspocus-server
+    ports:
+      - "1234:1234"
+    environment:
+      - MONGODB_URL=${MONGODB_URL:-mongodb://roadmap_user:change-me-mongo-password@vps.example.com:27017?authSource=roadmap_service}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - HOCUSPOCUS_PORT=1234
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:1234" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  roadmap-ai-service:
+    build: ./roadmap-ai-service
+    container_name: roadmap-ai-service
+    ports:
+      - "8085:8085"
+    env_file:
+      - ./roadmap-ai-service/.env
+    environment:
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - ROADMAP_AI_SERVICE_URL=http://roadmap-ai-service:8085/ai
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_HOST=rabbitmq
+      - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
+      - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      roadmap-service:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8085/ai/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    ports:
+      - "8087:8087"
+    env_file:
+      - ./payment-service/.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - GATEWAY_URL=https://api.memap.id.vn
+      - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
+      - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8087/payment/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8090:8090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - ./api-gateway/.env
+    environment:
+      - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
+      - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
+      - PROFILE_SERVICE_URI=${PROFILE_SERVICE_URI:-http://profile-service:8082}
+      - ROADMAP_SERVICE_URI=${ROADMAP_SERVICE_URI:-http://roadmap-service:8083}
+      - AI_SERVICE_URI=${AI_SERVICE_URI:-http://roadmap-ai-service:8085}
+      - LEARNING_SERVICE_URI=${LEARNING_SERVICE_URI:-http://roadmap-service:8083}
+      - NOTIFICATION_SERVICE_URI=${NOTIFICATION_SERVICE_URI:-http://notification-service:8091}
+      - STORAGE_SERVICE_URI=${STORAGE_SERVICE_URI:-http://storage-service:8088}
+      - PAYMENT_SERVICE_URI=${PAYMENT_SERVICE_URI:-http://payment-service:8087}
+    depends_on:
+      profile-service:
+        condition: service_healthy
+      roadmap-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      storage-service:
+        condition: service_healthy
+      hocuspocus-server:
+        condition: service_healthy
+      roadmap-ai-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8090/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
+volumes:
+  profile-postgres-data:
+    driver: local
+
+  redis-data:
+    driver: local
+
+  rabbitmq-data:
+    driver: local
+
+networks:
+  memap-network:
+    driver: bridge

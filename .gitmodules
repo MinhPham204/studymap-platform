@@ -1,0 +1,59 @@
+[submodule "api-gateway"]
+	path = api-gateway
+	url = https://github.com/MinhPham204/studymap-gateway.git
+	branch = main
+
+[submodule "docs"]
+	path = docs
+	url = https://github.com/MinhPham204/studymap-docs.git
+	branch = main
+
+[submodule "hocuspocus-server"]
+	path = hocuspocus-server
+	url = https://github.com/MinhPham204/studymap-collab.git
+	branch = main
+
+[submodule "memap-admin-frontend"]
+	path = memap-admin-frontend
+	url = https://github.com/MinhPham204/studymap-admin.git
+	branch = main
+
+[submodule "memap-frontend"]
+	path = memap-frontend
+	url = https://github.com/MinhPham204/studymap-web.git
+	branch = main
+
+[submodule "notification-serice"]
+	path = notification-serice
+	url = https://github.com/MinhPham204/studymap-notification.git
+	branch = main
+
+[submodule "payment-service"]
+	path = payment-service
+	url = https://github.com/MinhPham204/studymap-payment.git
+	branch = main
+
+[submodule "profile-service"]
+	path = profile-service
+	url = https://github.com/MinhPham204/studymap-profile.git
+	branch = main
+
+[submodule "roadmap-ai-service"]
+	path = roadmap-ai-service
+	url = https://github.com/MinhPham204/studymap-ai.git
+	branch = main
+
+[submodule "roadmap-service"]
+	path = roadmap-service
+	url = https://github.com/MinhPham204/studymap-roadmap.git
+	branch = main
+
+[submodule "spring-boot-admin-server"]
+	path = spring-boot-admin-server
+	url = https://github.com/MinhPham204/studymap-monitor.git
+	branch = main
+
+[submodule "storage-service"]
+	path = storage-service
+	url = https://github.com/MinhPham204/studymap-storage.git
+	branch = main
