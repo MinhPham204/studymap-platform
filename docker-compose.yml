@@ -1,5 +1,24 @@
 services:
+  mongodb:
+    image: mongo:7
+    container_name: memap-mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
   profile-db:
+    image: pgvector/pgvector:pg17
     extends:
       file: ./profile-service/docker-compose.db.yml
       service: profile-db
@@ -98,7 +117,10 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
     depends_on:
+      mongodb:
+        condition: service_healthy
       redis:
         condition: service_healthy
       spring-boot-admin-server:
@@ -106,9 +128,9 @@ services:
     healthcheck:
       test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health" ]
       interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      timeout: 40s
+      retries: 5
+      start_period: 90s
     restart: unless-stopped
     networks:
       - memap-network
@@ -140,6 +162,28 @@ services:
     networks:
       - memap-network
 
+  minio:
+    image: minio/minio:latest
+    pull_policy: never
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    # Credentials match storage-service/.env; this file is ignored by Git.
+    env_file:
+      - ./.env.minio
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - memap-network
+
   storage-service:
     build: ./storage-service
     container_name: storage-service
@@ -151,6 +195,7 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - STORAGE_SERVICE_URL=http://storage-service:8088/storage
+      - STORAGE_MINIO_ENDPOINT=http://minio:9000
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
@@ -158,6 +203,8 @@ services:
       spring-boot-admin-server:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     healthcheck:
       test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8088/storage/actuator/health" ]
@@ -175,11 +222,13 @@ services:
     ports:
       - "1234:1234"
     environment:
-      - MONGODB_URL=${MONGODB_URL:-mongodb://roadmap_user:change-me-mongo-password@vps.example.com:27017?authSource=roadmap_service}
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - HOCUSPOCUS_PORT=1234
     depends_on:
+      mongodb:
+        condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
@@ -203,12 +252,16 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - ROADMAP_AI_SERVICE_URL=http://roadmap-ai-service:8085/ai
+      - PGVECTOR_SCHEMA=ai
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap_ai?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - RABBITMQ_HOST=rabbitmq
       - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
       - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
     depends_on:
+      mongodb:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -304,6 +357,12 @@ services:
       - memap-network
 
 volumes:
+  mongodb-data:
+    driver: local
+
+  minio-data:
+    driver: local
+
   profile-postgres-data:
     driver: local
 

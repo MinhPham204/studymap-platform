@@ -2,8 +2,7 @@
 # docker compose -f docker-compose.yml -f docker-compose.auth.yml up -d --build api-gateway
 # For seeded learning data, also start roadmap-service and hocuspocus-server.
 # Keycloak is provided by the existing memap-keycloak container on host port 8080.
-# MongoDB container memap-mongo must join memap-org-all-repo_memap-network.
-# scripts/seed-learning-demo.ps1 attaches it automatically before seeding.
+# MongoDB is managed by docker-compose.yml as memap-mongo.
 services:
   profile-db:
     # Reuse the existing standalone PostgreSQL through Docker Desktop's host address.
@@ -28,6 +27,8 @@ services:
       PROFILE_GRPC_ADDRESS: static://profile-service:9082
       MONGODB_URL: mongodb://memap-mongo:27017/roadmap_service?directConnection=true
     depends_on: !override
+      mongodb:
+        condition: service_healthy
       profile-service:
         condition: service_healthy
       redis:
