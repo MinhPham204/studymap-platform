@@ -208,7 +208,16 @@ services:
       - RABBITMQ_HOST=rabbitmq
       - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
       - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
+      - POSTGRES_URL=jdbc:postgresql://profile-db:5432/profile_service
+      - POSTGRES_USERNAME=profile_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me-postgres-password}
+      - POSTGRES_AI_SCHEMA=ai
+      - PGVECTOR_SCHEMA=ai
+      - MONGODB_URL=mongodb://host.docker.internal:27017/roadmap_ai
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-dummy_tavily_key}
     depends_on:
+      profile-db:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
