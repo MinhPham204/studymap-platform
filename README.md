@@ -6,6 +6,8 @@
 
 ## Quick Links
 
+Quy trình phát triển cho nhóm 3 người: [Codex/OpenSpec — bắt đầu](docs/codex/README.md), [phân công A/B/C](docs/TEAM_PLANS.md), [rules repo tổng](AGENTS.md). Mỗi thành viên có hướng dẫn và prompt riêng trong `docs/codex/`.
+
 | Environment | URL |
 |-------------|-----|
 | Main App | https://roadmap.memap.id.vn |
