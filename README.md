@@ -287,16 +287,246 @@ This starts all services including:
 
 See individual service READMEs for detailed setup instructions:
 
-- [API Gateway](api-gateway/README.md)
-- [Profile Service](profile-service/README.md)
-- [Roadmap Service](roadmap-service/README.md)
-- [Roadmap AI Service](roadmap-ai-service/README.md)
-- [Notification Service](notification-serice/README.md)
-- [Payment Service](payment-service/README.md)
-- [Storage Service](storage-service/README.md)
+- [api-gateway — main](https://github.com/MinhPham204/api-gateway/tree/main)
+- [profile-service — main](https://github.com/MinhPham204/profile-service/tree/main)
+- [roadmap-service — main](https://github.com/MinhPham204/roadmap-service/tree/main)
+- [roadmap-ai-service — main](https://github.com/MinhPham204/roadmap-ai-service/tree/main)
+- [notification-service — main](https://github.com/MinhPham204/notification-serice/tree/main)
+- [payment-service — main](https://github.com/MinhPham204/payment-service/tree/main)
+- [storage-service — main](https://github.com/MinhPham204/storage-service/tree/main)
 - [Hocuspocus Server](hocuspocus-server/README.md)
-- [MeMap Frontend](memap-frontend/README.md)
-- [MeMap Admin Frontend](memap-admin-frontend/README.md)
+- [memap-frontend — main](https://github.com/MinhPham204/memap-frontend/tree/main)
+- [memap-admin-frontend — main](https://github.com/MinhPham204/memap-admin-frontend/tree/main)
+- [docs — main](https://github.com/MinhPham204/docs/tree/main)
+- [spring-boot-admin-server — main](https://github.com/MinhPham204/spring-boot-admin-server/tree/main)
+
+### Payment submodule updates
+
+The Payment link above always opens its `main` branch. GitHub's submodule entry
+still opens the exact commit recorded by StudyMap.
+
+The **Update Payment submodule** workflow updates only the `payment-service`
+gitlink to the latest commit on Payment's `main` branch. It commits and pushes
+that pointer to StudyMap's default branch (currently `develop`). If the pointer
+is already current, it creates no commit. It does not merge Payment branches or
+publish uncommitted changes from a developer's machine.
+
+- Install `.github/workflows/update-payment-submodule.yml` and
+  `scripts/update-payment-submodule.sh` on StudyMap's default branch. GitHub
+  checks Payment every 15 minutes; scheduled runs can be delayed. You can also
+  select **Actions → Update Payment submodule → Run workflow** on that branch.
+- For an update after each push to Payment's `main`, install
+  `payment-service/.github/workflows/notify-studymap.yml` in the **Payment
+  repository's `main` branch**. Add a secret named `STUDYMAP_DISPATCH_TOKEN` to
+  that repository. Use a fine-grained token scoped to `MinhPham204/StudyMap` with
+  **Contents: Read and write**. This allows Payment to send a repository dispatch
+  event to StudyMap. Without this secret, notification is skipped and StudyMap's
+  scheduled checks still work.
+- StudyMap's workflow uses its own `GITHUB_TOKEN` with `contents: write`.
+  Repository/organization policies and branch rules must permit the bot to push
+  to the default branch. No personal token is required for scheduled checks of
+  the public Payment repository. Bot commits made with `GITHUB_TOKEN` do not
+  trigger ordinary `push` workflows; account for this if adding deployment CI.
+
+These files become active only after they are committed and pushed to the
+branches described above. To change which StudyMap branch receives updates,
+change the repository's default branch; Payment continues to track `main`.
+
+### API Gateway submodule updates
+
+The API Gateway link above always opens its `main` branch. GitHub's submodule
+entry still opens the commit recorded by StudyMap.
+
+The **Update API Gateway submodule** workflow updates only the `api-gateway`
+pointer to the latest Gateway `main` commit on StudyMap's default branch
+(currently `develop`). It skips committing when there is no change.
+
+- Push `.github/workflows/update-api-gateway-submodule.yml` and
+  `scripts/update-api-gateway-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports **Run workflow** manually.
+- Push `api-gateway/.github/workflows/notify-studymap.yml` to the API Gateway
+  repository's `main` branch. In that repository, configure the
+  `STUDYMAP_DISPATCH_TOKEN` secret with the same StudyMap-scoped **Contents:
+  Read and write** permission described for Payment. This sends an
+  `api-gateway-main-updated` event after pushes to Gateway `main`.
+- Without the secret, periodic checks still work after the StudyMap workflow
+  is published. Branch rules must allow the StudyMap bot to push updates.
+- The StudyMap updater workflows use the `update-studymap-submodules`
+  concurrency group, so submodule updates do not push concurrently.
+
+### Docs submodule updates
+
+The Docs link above always opens its `main` branch. The **Update Docs submodule**
+workflow updates only the `docs` pointer to the latest Docs `main` commit on
+StudyMap's default branch (currently `develop`). It skips unchanged pointers.
+
+- Push `.github/workflows/update-docs-submodule.yml` and
+  `scripts/update-docs-submodule.sh` to StudyMap's default branch. The workflow
+  checks every 15 minutes and can also be run manually from **Actions**.
+- Push `docs/.github/workflows/notify-studymap.yml` to the Docs repository's
+  `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's Actions
+  secrets, scoped to StudyMap with **Contents: Read and write**. Pushes to
+  Docs `main` then send a `docs-main-updated` repository dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the same concurrency group as Payment and Gateway.
+
+### MeMap Admin Frontend submodule updates
+
+The Admin Frontend link above always opens its `main` branch. The **Update MeMap
+Admin Frontend submodule** workflow updates only the `memap-admin-frontend`
+pointer to the latest Admin Frontend `main` commit on StudyMap's default branch
+(currently `develop`). It skips unchanged pointers.
+
+- Push `.github/workflows/update-memap-admin-frontend-submodule.yml` and
+  `scripts/update-memap-admin-frontend-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `memap-admin-frontend/.github/workflows/notify-studymap.yml` to the
+  Admin Frontend repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in
+  that repository's Actions secrets, scoped to StudyMap with **Contents: Read
+  and write**. Pushes to Admin Frontend `main` then send a
+  `memap-admin-frontend-main-updated` repository dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### MeMap Frontend submodule updates
+
+The Frontend link above always opens its `main` branch. The **Update MeMap
+Frontend submodule** workflow updates only the `memap-frontend` pointer to the
+latest Frontend `main` commit on StudyMap's default branch (currently `develop`).
+It skips unchanged pointers.
+
+- Push `.github/workflows/update-memap-frontend-submodule.yml` and
+  `scripts/update-memap-frontend-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `memap-frontend/.github/workflows/notify-studymap.yml` to the Frontend
+  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
+  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
+  to Frontend `main` then send a `memap-frontend-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Notification Service submodule updates
+
+The Notification Service link above always opens its `main` branch. The
+**Update Notification Service submodule** workflow updates only the
+`notification-serice` pointer to its latest `main` commit on StudyMap's default
+branch (currently `develop`). The existing repository/submodule name intentionally
+remains `notification-serice`. The workflow skips unchanged pointers.
+
+- Push `.github/workflows/update-notification-service-submodule.yml` and
+  `scripts/update-notification-service-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `notification-serice/.github/workflows/notify-studymap.yml` to the
+  `notification-serice` repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN`
+  in that repository's Actions secrets, scoped to StudyMap with **Contents:
+  Read and write**. Pushes to `main` then send a
+  `notification-service-main-updated` repository dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Profile Service submodule updates
+
+The Profile Service link above always opens its `main` branch. The **Update
+Profile Service submodule** workflow updates only the `profile-service` pointer
+to its latest `main` commit on StudyMap's default branch (currently `develop`).
+It skips unchanged pointers.
+
+- Push `.github/workflows/update-profile-service-submodule.yml` and
+  `scripts/update-profile-service-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `profile-service/.github/workflows/notify-studymap.yml` to the Profile
+  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
+  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
+  to Profile `main` then send a `profile-service-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Roadmap AI Service submodule updates
+
+The Roadmap AI Service link above always opens its `main` branch. The **Update
+Roadmap AI Service submodule** workflow updates only the `roadmap-ai-service`
+pointer to its latest `main` commit on StudyMap's default branch (currently
+`develop`). It skips unchanged pointers.
+
+- Push `.github/workflows/update-roadmap-ai-service-submodule.yml` and
+  `scripts/update-roadmap-ai-service-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `roadmap-ai-service/.github/workflows/notify-studymap.yml` to the Roadmap
+  AI repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
+  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
+  to `main` then send a `roadmap-ai-service-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Roadmap Service submodule updates
+
+The Roadmap Service link above always opens its `main` branch. The **Update
+Roadmap Service submodule** workflow updates only the `roadmap-service` pointer
+to its latest `main` commit on StudyMap's default branch (currently `develop`).
+It skips unchanged pointers.
+
+- Push `.github/workflows/update-roadmap-service-submodule.yml` and
+  `scripts/update-roadmap-service-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `roadmap-service/.github/workflows/notify-studymap.yml` to the Roadmap
+  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
+  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
+  to `main` then send a `roadmap-service-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Spring Boot Admin Server submodule updates
+
+The Spring Boot Admin Server link above always opens its `main` branch. The
+**Update Spring Boot Admin Server submodule** workflow updates only the
+`spring-boot-admin-server` pointer to its latest `main` commit on StudyMap's
+default branch (currently `develop`). It skips unchanged pointers.
+
+- Push `.github/workflows/update-spring-boot-admin-server-submodule.yml` and
+  `scripts/update-spring-boot-admin-server-submodule.sh` to StudyMap's default
+  branch. The workflow checks every 15 minutes and supports manual runs from
+  **Actions**.
+- Push `spring-boot-admin-server/.github/workflows/notify-studymap.yml` to the
+  Spring Boot Admin Server repository's `main` branch. Add
+  `STUDYMAP_DISPATCH_TOKEN` in that repository's Actions secrets, scoped to
+  StudyMap with **Contents: Read and write**. Pushes to `main` then send a
+  `spring-boot-admin-server-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
+
+### Storage Service submodule updates
+
+The Storage Service link above always opens its `main` branch. The **Update
+Storage Service submodule** workflow updates only the `storage-service` pointer
+to its latest `main` commit on StudyMap's default branch (currently `develop`).
+It skips unchanged pointers.
+
+- Push `.github/workflows/update-storage-service-submodule.yml` and
+  `scripts/update-storage-service-submodule.sh` to StudyMap's default branch.
+  The workflow checks every 15 minutes and supports manual runs from **Actions**.
+- Push `storage-service/.github/workflows/notify-studymap.yml` to the Storage
+  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
+  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
+  to `main` then send a `storage-service-main-updated` dispatch event.
+- Without the secret, scheduled checks still work once the StudyMap workflow
+  is published. StudyMap branch rules must allow the bot to push updates.
+- This workflow shares the `update-studymap-submodules` concurrency group with
+  the other submodule updaters.
 
 ## Project Structure
 

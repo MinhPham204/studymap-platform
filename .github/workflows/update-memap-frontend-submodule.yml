@@ -1,0 +1,31 @@
+name: Update MeMap Frontend submodule
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [memap-frontend-main-updated]
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-studymap-submodules
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out StudyMap default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          submodules: false
+
+      - name: Update MeMap Frontend pointer to latest main
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/update-memap-frontend-submodule.sh
