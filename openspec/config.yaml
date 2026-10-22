@@ -1,0 +1,50 @@
+schema: spec-driven
+
+# Shared workflow constraints, not a catalogue of repository implementation.
+context: |
+  Viết artifacts bằng tiếng Việt; giữ định danh code/API bằng tiếng Anh.
+  Đọc AGENTS.md, docs/codex/README.md và phần task liên quan trong docs/TEAM_PLANS.md.
+  Phân công: A phụ trách roadmap/version/resource/video/compare/export/migration;
+  B phụ trách knowledge check/assessment/My Learning/chỉ số điểm/Community;
+  C phụ trách lớp/nhóm/giao học/deadline/completion/dashboard/cảnh báo.
+  Dùng nghiệp vụ F01–F08, phase liên quan và quyết định đã xác nhận trong
+  docs/implementation-plan/DECISIONS.md; không coi phương án OPEN là đã duyệt.
+  Dùng các service hiện hữu; không tự tách Learning/Class/Community service.
+  Mục 12 của nghiệp vụ là tùy chọn. Kế hoạch không phải bằng chứng hành vi đã có.
+  Một OpenSpec root ở repo tổng; code và docs nằm trong các Git submodule riêng.
+
+rules:
+  proposal:
+    - Ghi task nhóm A1–A7/B1–B6/C1–C6 hoặc Phase 0, Fxx nếu có, owner chính, reviewer theo vai trò và các repo bị tác động.
+    - Nêu vấn đề, kết quả người dùng nhận được, phạm vi và phần ngoài phạm vi; không gom cả phase vào một change không thể review.
+    - Phân biệt phần tái sử dụng, cần sửa và cần bổ sung dựa trên mã/test hiện tại.
+    - Ghi phụ thuộc change/hợp đồng và Dxx còn OPEN; không tự thay đổi yêu cầu để tránh một quyết định chưa chốt.
+  design:
+    - Theo cấu trúc thực tế của từng service; nêu lựa chọn kỹ thuật cần thiết, không áp đặt một kiến trúc/mapper/migration tool chung.
+    - Mô tả API/DTO/dữ liệu/quyền và bên cung cấp/tiêu thụ; dẫn tới docs/codex/CONTRACTS.md hoặc hợp đồng thực tế liên quan.
+    - Khi liên quan, phân biệt roadmap/version/node/resource/class/allocation và kết quả legacy/self-study; bảo toàn quyền riêng tư và lịch sử.
+    - Với thay đổi dữ liệu/writer/file, có phương án tương thích, chuyển đổi, đối chiếu và khôi phục trên môi trường thử.
+    - Ghi quyết định đã xác nhận khác với phương án đề xuất; nêu phần việc tiếp tục được khi nhánh khác chờ Dxx.
+  specs:
+    - Dùng cú pháp delta và Requirement/Scenario theo instructions của schema; mỗi yêu cầu có scenario kiểm chứng được.
+    - Gắn với hành vi và nghiệm thu Fxx liên quan; có thành công, lỗi và từ chối truy cập khi áp dụng.
+    - Khi liên quan, có scenario hai lớp/cùng học sinh, hai phiên bản, optional, pending grading, riêng tư và mốc video 2/3.
+    - Không đưa một công thức/ngưỡng còn OPEN thành yêu cầu đã chốt; không mô tả mọi tính năng dự kiến như đã tồn tại trong main specs.
+  tasks:
+    - Dùng checkbox đánh số như '- [ ] 1.1 [A/A1] ...'; mỗi checkbox có một kết quả thực hiện và kiểm chứng rõ, trong phạm vi owner được giao.
+    - Tách task backend/UI/tích hợp/kiểm thử vừa đủ để review; owner tính năng vẫn chịu trách nhiệm ghép luồng hoàn chỉnh.
+    - Ghi đầu vào cần nhận, repo bị sửa, phụ thuộc và Dxx chặn phần việc nào; dùng mẫu dữ liệu đã thống nhất để làm song song khi phù hợp.
+    - Bao gồm kiểm tra quyền, lưu/tải lại, lỗi và tương thích liên quan; lệnh phải chạy từ đúng repo và dùng môi trường thử.
+    - Phân biệt xây dựng, kiểm thử, review và bàn giao; không yêu cầu tự commit/push/deploy hoặc chạy migration dữ liệu thật.
+
+# Advisory prompt guidance. These entries do not enforce approvals or test results.
+operations:
+  apply:
+    guidance:
+      - Đọc rules ở repo tổng, service bị sửa và hướng dẫn owner; chỉ thực hiện task trong phạm vi người dùng giao.
+      - Giữ thay đổi của đồng đội và ghi repo/submodule bị tác động. Cập nhật contracts khi task có thay đổi hợp đồng.
+      - Báo lệnh kiểm tra và PASS/FAIL/NOT RUN trung thực; không đánh dấu task kiểm thử chưa chạy là hoàn tất.
+  archive:
+    guidance:
+      - Chỉ archive trong phạm vi người dùng yêu cầu; kiểm tra tasks, bằng chứng xác minh và quyết định liên quan trước khi kết luận hoàn tất.
+      - Khi đồng bộ delta vào main specs, phân biệt hành vi đã hoàn tất với phần còn dự kiến; không dùng archive làm bằng chứng đã deploy.
