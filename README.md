@@ -1,293 +1,256 @@
 # MeMap Platform
 
-**MeMap** (also known as TechMap) is a **learning roadmap platform** that allows users to create, share, follow, and collaboratively edit visual learning roadmaps. It features AI-powered content generation, real-time collaborative editing, quiz systems, progress tracking, and a monetization system with credits and subscriptions.
+**MeMap** (also known as TechMap) is a learning roadmap platform with visual roadmap editing, real-time collaboration, quizzes, progress tracking, AI assistance, notifications, and credit/subscription payments.
 
-**Domain:** Educational Technology (EdTech) -- Visual Learning Path Management
+StudyMap is the integration repository: backend services, frontends, and documentation are separate Git repositories included as **submodules**. Each submodule entry records a specific commit, even when `.gitmodules` specifies `branch = main`.
 
-## Quick Links
+## Application URLs
 
-Quy trình phát triển cho nhóm 3 người: [Codex/OpenSpec — bắt đầu](docs/codex/README.md), [phân công A/B/C](docs/TEAM_PLANS.md), [rules repo tổng](AGENTS.md). Mỗi thành viên có hướng dẫn và prompt riêng trong `docs/codex/`.
+| Component | Deployment URL | Local development URL |
+| --- | --- | --- |
+| Main application | [roadmap.memap.id.vn](https://roadmap.memap.id.vn) | [localhost:5173](http://localhost:5173) |
+| Admin panel | [admin.memap.id.vn](https://admin.memap.id.vn) | [localhost:4000](http://localhost:4000) |
+| API Gateway | [api.memap.id.vn](https://api.memap.id.vn) | [localhost:8090](http://localhost:8090) |
+| Keycloak | [keycloak.memap.id.vn](https://keycloak.memap.id.vn) | [localhost:8080](http://localhost:8080) |
 
-| Environment | URL |
-|-------------|-----|
-| Main App | https://roadmap.memap.id.vn |
-| Admin Panel | https://admin.memap.id.vn |
-| API Gateway | https://api.memap.id.vn |
+Local frontend URLs require starting the frontend development servers separately. The root Compose files start the backend and infrastructure, including local Keycloak when the development override is used.
 
 ## Architecture
 
-MeMap follows a **microservices architecture** organized as a monorepo with a central API Gateway pattern.
-
-```
-                        ┌──────────────────────┐
-                        │   Keycloak Server    │
-                        │   (Identity Provider) │
-                        └──────────┬───────────┘
-                                   │ JWT/OAuth2
-                                   ▼
-┌──────────────────┐     ┌──────────────────────┐     ┌──────────────────────┐
-│  memap-frontend  │     │  memap-admin-frontend│     │   External Systems   │
-│  React 19/Vite   │────▶│  Next.js 16/AntD     │────▶│   (Stripe, Groq,     │
-│  Port 5173       │     │  Port 4000           │     │    OpenAI, Pinecone) │
-└──────────────────┘     └──────────────────────┘     └──────────────────────┘
-         │                          │
-         │                          │
-         ▼                          ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          API Gateway (Spring Cloud)                         │
-│                          Port: 8090                                         │
-│  Routes: /profile/**, /roadmap/**, /ai/**, /notification/**,               │
-│          /payment/**, /storage/**                                           │
-│  Features: JWT validation, CORS, Swagger aggregation, path rewriting        │
-└────────┬──────────┬──────────┬──────────┬──────────┬──────────┬────────────┘
-         │          │          │          │          │          │
-         ▼          ▼          ▼          ▼          ▼          ▼
-   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
-   │ Profile │ │Roadmap  │ │Roadmap  │ │ Notif.  │ │Payment  │ │ Storage │
-   │ Service │ │ Service │ │ AI Svc  │ │ Service │ │ Service │ │ Service │
-   │ :8082   │ │ :8083   │ │ :8085   │ │ :8091   │ │ :8087   │ │ :8088   │
-   │ MySQL   │ │ MongoDB │ │ MongoDB │ │ MongoDB │ │ MongoDB │ │ MySQL   │
-   │ +Redis  │ │ +Redis  │ │ +pgvect │ │ +Redis  │ │ +Redis  │ │ +Local  │
-   │ +gRPC   │ │ +gRPC   │ │ +AMQP   │ │ SSE     │ │ +AMQP   │ │ +MinIO  │
-   └────┬────┘ └────┬────┘ └────┬────┘ └─────────┘ └────┬────┘ └─────────┘
-        │           │           │                        │
-        │           │           │  gRPC (port 9083)      │
-        │           └───────────┼────────────────────────┘
-        │                       │
-        │           ┌───────────▼────────────┐
-        │           │  Hocuspocus Server     │
-        │           │  (WebSocket, Port 1234)│
-        │           │  MongoDB + Redis       │
-        │           └────────────────────────┘
-        │
-┌───────┴───────────────────────────────────────────────────────────────────┐
-│                        Shared Infrastructure                               │
-│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────────────┐    │
-│  │  Redis 6.0   │  │  RabbitMQ 4  │  │  Spring Boot Admin Server     │    │
-│  │  Port 6379   │  │  Port 5672   │  │  Port 8095                    │    │
-│  │  (Cache,     │  │  (AMQP,      │  │  (Monitoring Dashboard)       │    │
-│  │   Pub/Sub,   │  │   Events)    │  │                               │    │
-│  │   Streams)   │  │              │  │                               │    │
-│  └──────────────┘  └──────────────┘  └───────────────────────────────┘    │
-└───────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    User[React frontend :5173] --> Gateway[Spring Cloud Gateway :8090]
+    Admin[Next.js admin :4000] --> Gateway
+    User --> Keycloak[Keycloak / tech_map]
+    Admin --> Keycloak
+    Gateway --> Keycloak
+    Gateway --> Profile[Profile :8082]
+    Gateway --> Roadmap[Roadmap :8083]
+    Gateway --> AI[Roadmap AI :8085]
+    Gateway --> Notification[Notification :8091]
+    Gateway --> Payment[Payment :8087]
+    Gateway --> Storage[Storage :8088]
+    User <-->|WebSocket / Y.js| Hocuspocus[Hocuspocus :1234]
+    Profile --> Postgres[(memap-postgres / profile-db)]
+    AI --> Postgres
+    Roadmap --> Mongo[(memap-mongo)]
+    AI --> Mongo
+    Notification --> Mongo
+    Payment --> Mongo
+    Storage --> Mongo
+    Hocuspocus --> Mongo
+    Storage --> MinIO[MinIO :9000]
+    AI --> Providers[OpenAI / Tavily]
+    Payment --> Stripe[Stripe]
 ```
 
-### Inter-Service Communication
+Redis supports caching, streams, and Pub/Sub. RabbitMQ supports asynchronous service events. Spring Boot Admin monitors the registered Spring services.
 
-| Pattern | Protocol | Used By | Purpose |
-|---------|----------|---------|---------|
-| Synchronous REST | HTTP via API Gateway | All services | External client requests |
-| gRPC | Protobuf | roadmap-service <-> roadmap-ai-service, storage-service | Efficient inter-service calls |
-| RabbitMQ AMQP | AMQP 0-9-1 | payment-service, roadmap-ai-service | Async event publishing |
-| Redis Streams | Redis Streams | hocuspocus-server -> roadmap-service, profile-service -> notification-service | Document change events, notifications |
-| Redis Pub/Sub | Redis Pub/Sub | notification-service | SSE fan-out to browser clients |
-| SSE | HTTP SSE | notification-service -> browser | Real-time notification push |
-| WebSocket | WSS (Y.js CRDT) | hocuspocus-server <-> memap-frontend | Real-time collaborative editing |
+### Services and ports
 
-## Services
+Ports below are host HTTP/WebSocket ports unless otherwise stated. Framework versions come from the current `pom.xml` and `package.json` files.
 
-| Service | Port | Language | Framework | Database | Key Dependencies |
-|---------|------|----------|-----------|----------|-----------------|
-| **api-gateway** | 8090 | Java 21 | Spring Boot 4.0.2 + Cloud Gateway | None | Keycloak JWT, SpringDoc |
-| **profile-service** | 8082 | Java 21 | Spring Boot 3.5.4 | MySQL + Redis | OpenFeign, gRPC, RabbitMQ |
-| **roadmap-service** | 8083/9083 | Java 21 | Spring Boot 3.5.4 | MongoDB + Redis | gRPC, Caffeine, Apache POI |
-| **roadmap-ai-service** | 8085 | Java 21 | Spring Boot 3.4.11 + Spring AI | MongoDB + pgvector | Groq, OpenAI, Pinecone, RabbitMQ |
-| **notification-service** | 8091 | Java 21 | Spring Boot 3.5.4 | MongoDB + Redis | SSE, Redis Streams/PubSub |
-| **payment-service** | 8087 | Java 21 | Spring Boot 3.5.4 | MongoDB + Redis | Stripe, RabbitMQ, Caffeine |
-| **storage-service** | 8088 | Java 21 | Spring Boot 3.5.10 | MongoDB + Local/MinIO | gRPC, MD5 checksum |
-| **hocuspocus-server** | 1234 | TypeScript | Node.js + @hocuspocus | MongoDB + Redis | Y.js CRDT |
-| **spring-boot-admin-server** | 8095 | Java 21 | Spring Boot 3.5.4 | None | Spring Boot Admin |
-| **memap-frontend** | 5173 | TypeScript | React 19 + Vite 7 | N/A | Redux, TipTap, Y.js, xyflow |
-| **memap-admin-frontend** | 4000 | TypeScript | Next.js 16 | N/A | Ant Design, Keycloak |
+| Service / directory | Port | Stack | Persistence |
+| --- | --- | --- | --- |
+| `api-gateway` | 8090 | Java 21, Spring Boot 4.0.2, Spring Cloud Gateway MVC | None |
+| `profile-service` | 8082 | Java 21, Spring Boot 3.5.4 | PostgreSQL `profile-db`, Redis |
+| `roadmap-service` | 8083; gRPC 9083 | Java 21, Spring Boot 3.5.4 | MongoDB `roadmap-db`, Redis |
+| `roadmap-ai-service` | 8085 | Java 21, Spring Boot 3.4.11, Spring AI 1.1.0 | MongoDB `roadmap-ai-db`, PostgreSQL `profile-db`, Redis |
+| `notification-serice` | 8091 | Java 21, Spring Boot 3.5.4 | MongoDB `notification-db`, Redis |
+| `payment-service` | 8087 | Java 21, Spring Boot 3.5.4 | MongoDB `payment-db`, Redis |
+| `storage-service` | 8088 | Java 21, Spring Boot 3.5.10 | MongoDB `storage-db`, MinIO; local filesystem backend also available |
+| `hocuspocus-server` | 1234 | TypeScript, Node.js, Hocuspocus 3, Y.js | MongoDB `roadmap-db`, Redis |
+| `spring-boot-admin-server` | 8095 | Java 21, Spring Boot 3.5.4 | None |
+| `memap-frontend` | 5173 | TypeScript, React 19, Vite 7 | Backend APIs |
+| `memap-admin-frontend` | 4000 | TypeScript, Next.js 16 canary, React 18, Ant Design 6 | Backend APIs |
+
+The notification Compose service is named `notification-service`; its existing repository/directory is spelled `notification-serice`. Profile and Storage also expose gRPC internally on 9082 and 9088; root Compose does not publish those two ports to the host.
+
+### Shared infrastructure and databases
+
+| Compose service | Container / image | Host port -> container port | Data |
+| --- | --- | --- | --- |
+| `mongodb` | `memap-mongo`, `mongo:7` | `127.0.0.1:27017` -> 27017 | `roadmap-db`, `roadmap-ai-db`, `notification-db`, `payment-db`, `storage-db` |
+| `profile-db` | `memap-postgres`, `pgvector/pgvector:pg17` | `127.0.0.1:5433` -> 5432 | PostgreSQL database `profile-db` |
+| `redis` | `redis:6.0` | 6382 -> 6379 | Cache, streams, Pub/Sub |
+| `rabbitmq` | `rabbitmq:4.1.6-management-alpine` | 5672; management 15672 | AMQP messages |
+| `minio` | `minio/minio:latest` | 9000; console 9001 | Object storage |
+| `keycloak` (dev override) | `quay.io/keycloak/keycloak:26.8.0` | `127.0.0.1:8080` -> 8080 | Realm and identities in its separate named volume |
+
+The MongoDB names above are configured application databases, all inside **one** MongoDB container. MongoDB materializes a database when collections/data are created; an empty configured database may not appear in `show dbs`. MongoDB also has system databases such as `admin`, `config`, and `local`.
+
+Profile and Roadmap AI share **one PostgreSQL database**, `profile-db`:
+
+- Profile owns `public.users` and `public.invitation`.
+- AI uses `ai.chat_sessions`, `ai.chat_messages`, and `ai.vector_store`.
+- Spring AI JDBC chat memory uses `public.spring_ai_chat_memory`.
+
+There is no MySQL service in the root Compose configuration. Named volumes retain data across container recreation. Changing a connection URI or `POSTGRES_DB` does not rename or migrate an existing populated database.
+
+### Communication and authentication
+
+- Gateway routes: `/profile/**`, `/roadmap/**`, `/ai/**`, `/notification/**`, `/payment/**`, and `/storage/**`. `/roadmap/**` is rewritten to Roadmap's `/road-map/**` context path.
+- gRPC connects Roadmap with Profile/Storage, AI with Roadmap, and Storage with Roadmap.
+- Hocuspocus publishes `DOCUMENT_UPDATED` events to Redis stream `roadmap-document-updates`; Roadmap consumes and persists them.
+- Services publish notifications to `notification_stream`. Notification persists them, uses Redis channels `user_notif:{userId}`, and pushes updates through SSE.
+- RabbitMQ carries asynchronous AI, payment, and storage integration events.
+- Frontends use `keycloak-js`; the React API client sends the current token as `Authorization: Bearer ...`. Profile/UI state may be stored in localStorage; the current frontend token flow is managed by the Keycloak adapter.
+- Gateway and Payment use the configured Keycloak issuer/JWKS. Profile, Roadmap, AI, Notification, and Storage use `TrustedGatewayJwtDecoder`, which parses forwarded JWT claims without independently verifying the signature. Their trust model depends on requests passing through the validating gateway.
+- Local public issuer: `http://localhost:8080/realms/tech_map`. Container-side JWKS: `http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs`.
+- Internal API keys are used by selected service-to-service endpoints; the calling and receiving services must have matching configured values.
 
 ## Features
 
-### Core Features
+- Visual roadmap creation, categories, sharing, progress tracking, and dashboards. Node statuses in the backend are `PENDING`, `IN_PROGRESS`, `DONE`, and `SKIP`.
+- Collaborative editing with Y.js/Hocuspocus, presence, TipTap rich content, and document persistence through Redis Streams.
+- Quizzes, learning submissions, and AI-assisted summaries/chat.
+- AI roadmap generation through an in-process asynchronous pipeline with Tavily research, structure generation, content expansion, progress events, and retry support.
+- Spring AI uses OpenAI chat (`OPENAI_MODEL`, default `gpt-4o-mini`), OpenAI embeddings (`text-embedding-3-small`), PostgreSQL pgvector, and JDBC chat memory. The current application configuration does not use Groq or Pinecone.
+- Template-based notifications with REST/internal API ingestion, Redis Streams retry/DLQ handling, and SSE delivery.
+- Credit accounts, subscription plans, Stripe integration, and payment events.
+- File upload/download, checksums, ownership checks, and MinIO storage. Storage's configured default backend is `minio`, with a 1024 MB multipart limit.
+- Keycloak login and role-based application access (`STUDENT`, `TEACHER`, `ADMIN`), profiles, and invitations.
+- Admin screens for users, invitations, categories, and roadmaps.
 
-- **Learning Roadmap Creation & Management** -- Create visual roadmaps with nodes and edges, organizing learning paths
-- **Roadmap Visualization** -- Interactive node-edge graph rendering using @xyflow/react
-- **Progress Tracking** -- Track progress through roadmap nodes (PENDING, IN_PROGRESS, DONE, SKIPPED)
-- **Access Control** -- Three roadmap scopes: PRIVATE, GROUP (shared with specific users), PUBLIC
-- **Categories** -- Roadmaps organized by categories
-- **Dashboard** -- Personalized dashboard with roadmap overview and progress widgets
+## Getting started locally
 
-### AI-Powered Features
+### Prerequisites and configuration
 
-- **AI Roadmap Generation** -- Automatically generate complete learning roadmaps from a topic name, description, and difficulty level
-- **Node Summarization** -- AI-generated bullet-point summaries of node content
-- **Quiz Generation** -- Multiple-choice question generation from topics
-- **Node Q&A Chat** -- Context-aware Q&A about specific node content using RAG (Retrieval-Augmented Generation)
-- **Vector Embeddings** -- Semantic search via Pinecone vector store
-- **Chat History** -- Conversation context maintained for follow-up questions
-- **Vietnamese Language** -- All AI-generated content defaults to Vietnamese
+- Git with submodule access, Docker, and Docker Compose v2 for the backend stack.
+- Node.js compatible with Vite 7 and Next.js 16 (use Node 22.12+ for both frontend development servers).
+- Java 21 and Maven 3.9+ only when building/running Java services outside Docker. Service Dockerfiles provide their own Maven/JDK build stages.
 
-### Real-Time Collaboration
+Clone with `git clone --recurse-submodules <StudyMap-repository-url>`, or initialize an existing clone:
 
-- **Collaborative Editing** -- Multiple users can edit roadmaps simultaneously using Y.js CRDT protocol
-- **WebSocket Server** -- Hocuspocus server handles real-time sync
-- **Presence System** -- Shows who is currently editing a document
-- **Auto-save** -- Changes persisted via Redis Streams to roadmap-service
-
-### Rich Content Editing
-
-- **TipTap Rich Text Editor** -- Full-featured editor with blockquotes, code blocks, highlights, images, links, lists, task lists, YouTube embeds
-- **Syntax Highlighting** -- Via highlight.js/lowlight
-- **Image/Video Upload** -- Files uploaded through storage-service, URLs embedded in content
-- **DOCX Import** -- mammoth library for Word document import
-
-### Notification System
-
-- **Real-time Push** -- Server-Sent Events (SSE) for instant browser notifications
-- **Multi-path Ingestion** -- REST API, internal service API (with API key), Redis Stream consumer
-- **Event Types** -- Template-based notification rendering
-- **Reliability** -- Redis Streams with retry (3 attempts) and Dead Letter Queue (DLQ)
-
-### Monetization (Payment Service)
-
-- **Credit Accounts** -- User credit balance management
-- **Subscriptions** -- Subscription plan management
-- **Stripe Integration** -- Payment processing via Stripe
-- **Event Publishing** -- Credit and subscription events published via RabbitMQ
-
-### File Storage
-
-- **File Upload/Download** -- Up to 1024MB file size
-- **MD5 Checksum** -- File integrity verification
-- **Date-based Paths** -- Files stored in `{year}/{month}/{uuid}.{ext}` structure
-- **Owner-based Access Control** -- Only file owners can delete their files
-- **MinIO Support** -- S3-compatible object storage backend
-
-### User Management
-
-- **Registration & Login** -- Via Keycloak OAuth2/OpenID Connect
-- **Profile Management** -- User profiles, avatars, email operations
-- **Password Management** -- Change password, forgot password flow
-- **Role-Based Access** -- STUDENT, TEACHER, ADMIN roles
-- **Invitations** -- User invitation system with validation
-
-### Admin Panel
-
-- **Teacher Management** -- List and manage teachers
-- **Student Management** -- List and manage students
-- **Invitation Management** -- Manage user invitations
-- **Category Management** -- Manage roadmap categories
-- **Roadmap Browsing** -- View teacher roadmaps and their file storage
-
-## Key Flows
-
-### Authentication Flow
-
-1. User clicks "Login" on frontend
-2. Redirected to Keycloak login page
-3. Keycloak authenticates and redirects back with authorization code
-4. Frontend exchanges code for JWT tokens
-5. Tokens stored in Redux state + localStorage
-6. All subsequent API calls include JWT via `Authorization: Bearer` header
-7. API Gateway validates JWT via Keycloak JWKS URI
-8. Each downstream service validates JWT as OAuth2 Resource Server
-
-### Collaborative Editing Flow
-
-1. User opens roadmap for editing in memap-frontend
-2. Frontend connects to Hocuspocus server via WebSocket (port 1234)
-3. Hocuspocus loads roadmap from MongoDB into Y.js document
-4. Multiple clients sync changes via Y.js CRDT protocol
-5. On idle save, Hocuspocus publishes `DOCUMENT_UPDATED` event to Redis Stream `roadmap-document-updates`
-6. Roadmap-service consumes the stream and persists changes to MongoDB
-
-### Notification Flow
-
-1. An event occurs (e.g., roadmap shared, progress updated)
-2. Source service publishes to Redis Stream `notification_stream` OR calls notification service internal API
-3. Notification service consumes the event
-4. Notification persisted to MongoDB
-5. Redis Pub/Sub publishes to channel `user_notif:{userId}`
-6. SSE connection pushes notification to browser client
-
-### AI Processing Flow
-
-1. User requests AI roadmap generation or node Q&A
-2. Request routed through API Gateway to roadmap-ai-service
-3. For Q&A: AI service uses RAG -- retrieves relevant embeddings from pgvector/Pinecone
-4. Groq LLM generates response (llama-3.1-8b-instant)
-5. For roadmap generation: AI calls roadmap-service via gRPC to get existing data
-6. Response returned to frontend
-7. Async jobs may be queued via RabbitMQ
-
-## Tech Stack Highlights
-
-### Backend Patterns
-
-- **Clean/Hexagonal Architecture** -- All Spring Boot services follow a four-layer pattern:
-  - `domain` -- Pure Java models (no Spring, no Lombok, no JPA)
-  - `application` -- Use cases, ports, DTOs (Java records)
-  - `infrastructure` -- JPA/MongoDB entities, adapters, config
-  - `presentation` -- REST controllers, web DTOs
-
-- **Dual-layer Caching** -- Caffeine (L1, in-memory) + Redis (L2, distributed)
-- **Polyglot Persistence** -- Each service chooses its optimal database:
-  - MySQL for relational data (profile-service, storage-service metadata)
-  - MongoDB for document data (roadmap-service, notification-service, payment-service)
-  - PostgreSQL with pgvector for vector embeddings (roadmap-ai-service)
-
-### Security
-
-- **Keycloak** as centralized Identity Provider
-- **OAuth2 Resource Server** pattern on all Spring Boot services
-- **JWT validation** at both gateway and service levels
-- **Role-based access control** (STUDENT, TEACHER, ADMIN)
-- **Internal API key** for service-to-service notification calls
-- **HTTP-only cookies** for token storage (frontend)
-
-### Code Quality
-
-- **MapStruct** for type-safe object mapping
-- **Lombok** for boilerplate reduction (forbidden on domain models)
-- **Constructor injection only** (no `@Autowired`)
-- **Standardized error codes** per service (e.g., 1xxx for roadmap, 2xxx for profile)
-- **ApiResponse<T>** envelope pattern with code 1000 for success
-- **Flyway** for database migrations
-- **Husky** for git hooks
-
-### Notable Technologies
-
-- **Y.js CRDT** -- Conflict-free collaborative editing
-- **gRPC/Protobuf** -- Efficient inter-service communication
-- **Spring AI** -- LLM integration with RAG pattern
-- **@xyflow/react** -- Interactive flowchart visualization
-- **TipTap** -- Extensible rich text editing
-- **Stripe** -- Payment processing
-- **Groq** -- Fast LLM inference (llama-3.1-8b-instant)
-
-## Getting Started
-
-### Prerequisites
-
-- Java 21
-- Node.js 20+
-- Docker & Docker Compose
-- Maven 3.9+
-
-### Quick Start with Docker Compose
-
-```bash
-docker-compose up -d
+```powershell
+git submodule update --init --recursive
 ```
 
-This starts all services including:
-- Keycloak (identity provider)
-- Redis (cache, pub/sub, streams)
-- RabbitMQ (message broker)
-- MySQL (profile & storage databases)
-- MongoDB (roadmap, notification, payment, AI databases)
-- PostgreSQL (vector embeddings for AI service)
-- MinIO (object storage)
-- All microservices
-- Spring Boot Admin Server
+Review the root `.env`, `.env.minio`, and each service's `.env` before starting:
 
-### Manual Setup
+- Root `.env` supplies Compose interpolation, including `POSTGRES_PASSWORD`. Match PostgreSQL credentials across Profile and AI. Service `env_file` settings do not supply root Compose interpolation.
+- Root `.env.minio` supplies `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` to both MinIO and Storage. In Storage, these take precedence over legacy `STORAGE_MINIO_ACCESS_KEY` / `STORAGE_MINIO_SECRET_KEY`.
+- Per-service `.env` files supply service settings, API keys, and integration credentials. Compose `environment` values override the same keys from `env_file`.
+- Container database/object-store hosts are `mongodb:27017`, `memap-postgres:5432`, and `minio:9000`. Host-run services use `localhost:27017`, `localhost:5433`, and `localhost:9000` respectively.
+- AI integrations require the configured OpenAI/Tavily keys; payment and email integrations require their own credentials.
+- MinIO currently has `pull_policy: never`; the `minio/minio:latest` image must already exist locally before starting it.
 
-See individual service READMEs for detailed setup instructions:
+### First start with empty volumes
+
+Run from the StudyMap root. Start the databases first:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait mongodb profile-db
+```
+
+MongoDB starts with `--replSet rs0`, but Compose does not initialize the replica set. On a **new, uninitialized** MongoDB volume, run this once:
+
+```powershell
+docker compose exec -T mongodb mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"mongodb:27017"}]})'
+docker compose exec -T mongodb mongosh --quiet --eval 'db.hello().isWritablePrimary'
+```
+
+Wait until the second command returns `true` before starting applications. Existing initialized volumes do not need another `rs.initiate()`.
+
+Prepare the AI schema and PostgreSQL extensions before starting AI (the following command can also be rerun):
+
+```powershell
+$aiBootstrapSql = 'CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; CREATE SCHEMA IF NOT EXISTS ai;'
+$aiBootstrapSql | docker compose exec -T profile-db sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+```
+
+### Start the backend and local Keycloak
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml ps
+```
+
+The development override adds Keycloak, imports realm `tech_map` on its first start, and changes backend Gateway/Keycloak URLs to local values. Base `docker-compose.yml` alone does not start Keycloak and retains deployment-oriented defaults. `docker-compose.auth.yml` currently contains only commented-out legacy settings; use `docker-compose.dev.yml` for local development.
+
+After Profile is healthy and its tables exist, seed the three matching application profiles:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File keycloak/seed-dev-profiles.ps1
+```
+
+Local application accounts are `student.dev`, `teacher.dev`, and `admin.dev`, all with password `DevPassword123!`. Keycloak administration uses `admin` / `local-admin-password`. These are local development credentials. Keycloak identities and PostgreSQL application profiles are separate records; the seed script creates matching profiles without overwriting existing rows.
+
+See [local Keycloak setup](keycloak/README.md) for clients, realm import behavior, and account details. Editing the import JSON does not update an already imported realm.
+
+### Start the frontends separately
+
+Create/review `memap-frontend/.env.local`:
+
+```dotenv
+VITE_MEMAP_BACKEND_API=http://localhost:8090
+VITE_MEMAP_HOCUSPOCUS_WS_URL=ws://localhost:1234
+VITE_KEYCLOAK_URL=http://localhost:8080
+VITE_KEYCLOAK_REALM=tech_map
+VITE_KEYCLOAK_CLIENT_ID=memap-frontend
+```
+
+Create/review `memap-admin-frontend/.env.local`:
+
+```dotenv
+NEXT_PUBLIC_PROFILE_BASE_URL=http://localhost:8090
+NEXT_PUBLIC_KEYCLOAK_URL=http://localhost:8080
+NEXT_PUBLIC_KEYCLOAK_REALM=tech_map
+NEXT_PUBLIC_KEYCLOAK_CLIENT_ID=memap-admin
+```
+
+Run each command pair in a separate terminal at the StudyMap root:
+
+```powershell
+npm --prefix memap-frontend install
+npm --prefix memap-frontend run dev -- --port 5173 --strictPort
+```
+
+```powershell
+npm --prefix memap-admin-frontend install
+npm --prefix memap-admin-frontend run dev
+```
+
+Keep ports 5173 and 4000 to match the imported Keycloak redirect URLs. Restart frontend dev servers after editing their environment files.
+
+### Useful local endpoints and commands
+
+| Component | URL |
+| --- | --- |
+| Gateway Swagger UI | [localhost:8090/swagger-ui.html](http://localhost:8090/swagger-ui.html) |
+| Spring Boot Admin | [localhost:8095](http://localhost:8095) |
+| RabbitMQ management | [localhost:15672](http://localhost:15672) |
+| MinIO console | [localhost:9001](http://localhost:9001) |
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml logs --tail 100 api-gateway
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
+```
+
+`down` retains the named volumes. Rebuilding images does not reset existing databases or re-import an existing Keycloak realm.
+
+## Readable database definitions
+
+These files describe application structures; they are not data backups. Spring Boot does not automatically execute them simply because they are under `resources/db`.
+
+| Database / objects | Definition |
+| --- | --- |
+| Profile tables in `profile-db` | [profile-db.sql](profile-service/src/main/resources/db/postgres/profile-db.sql) |
+| AI tables in schema `ai` | [ai-schema.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-schema.sql) |
+| Spring AI chat memory in `public` | [ai-chat-memory.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-chat-memory.sql) |
+| PostgreSQL ownership and initialization notes | [AI PostgreSQL README](roadmap-ai-service/src/main/resources/db/postgres/README.md) |
+| MongoDB `notification-db` | [init-notification-db.js](notification-serice/src/main/resources/db/mongo/init-notification-db.js) |
+| MongoDB `payment-db` | [database.js](payment-service/src/main/resources/db/mongo/database.js) |
+| MongoDB `roadmap-db` | [roadmap-db.js](roadmap-service/src/main/resources/db/mongo/roadmap-db.js) |
+| MongoDB `storage-db` | [storage-db.js](storage-service/src/main/resources/db/mongo/storage-db.js) |
+| MongoDB `roadmap-ai-db` | [roadmap-ai-db.js](roadmap-ai-service/src/main/resources/db/mongo/roadmap-ai-db.js) |
+
+Read each file's execution notes. Notification's script initializes collections/indexes/templates; Payment's mongosh script defaults to read-only mode. The Roadmap, Storage, and AI JavaScript files document schemas for inspection. SQL files are baselines for empty target objects, not incremental migrations for existing tables. Development JPA settings and application initializers handle their respective schema/index initialization; the platform does not have a shared Flyway migration pipeline.
+
+## Repositories and main branch links
+
+These links open each repository's `main` branch. The GitHub submodule directory entry itself opens the exact commit recorded in StudyMap.
 
 - [api-gateway — main](https://github.com/MinhPham204/api-gateway/tree/main)
 - [profile-service — main](https://github.com/MinhPham204/profile-service/tree/main)
@@ -296,258 +259,64 @@ See individual service READMEs for detailed setup instructions:
 - [notification-service — main](https://github.com/MinhPham204/notification-serice/tree/main)
 - [payment-service — main](https://github.com/MinhPham204/payment-service/tree/main)
 - [storage-service — main](https://github.com/MinhPham204/storage-service/tree/main)
-- [Hocuspocus Server](hocuspocus-server/README.md)
+- [hocuspocus-server — main](https://github.com/MinhPham204/hocuspocus-server/tree/main)
 - [memap-frontend — main](https://github.com/MinhPham204/memap-frontend/tree/main)
 - [memap-admin-frontend — main](https://github.com/MinhPham204/memap-admin-frontend/tree/main)
 - [docs — main](https://github.com/MinhPham204/docs/tree/main)
 - [spring-boot-admin-server — main](https://github.com/MinhPham204/spring-boot-admin-server/tree/main)
 
-### Payment submodule updates
+### Automatic submodule updates
 
-The Payment link above always opens its `main` branch. GitHub's submodule entry
-still opens the exact commit recorded by StudyMap.
+StudyMap has 11 updater workflows. Each resolves the corresponding repository's latest `main` commit, updates only that gitlink, and commits/pushes to **StudyMap's default branch**, selected at runtime. An unchanged pointer creates no commit. These jobs do not publish local uncommitted service changes or merge service branches.
 
-The **Update Payment submodule** workflow updates only the `payment-service`
-gitlink to the latest commit on Payment's `main` branch. It commits and pushes
-that pointer to StudyMap's default branch (currently `develop`). If the pointer
-is already current, it creates no commit. It does not merge Payment branches or
-publish uncommitted changes from a developer's machine.
+| Submodule path | Updater workflow and helper filename stem | Repository dispatch event |
+| --- | --- | --- |
+| `api-gateway` | `update-api-gateway-submodule` | `api-gateway-main-updated` |
+| `docs` | `update-docs-submodule` | `docs-main-updated` |
+| `memap-admin-frontend` | `update-memap-admin-frontend-submodule` | `memap-admin-frontend-main-updated` |
+| `memap-frontend` | `update-memap-frontend-submodule` | `memap-frontend-main-updated` |
+| `notification-serice` | `update-notification-service-submodule` | `notification-service-main-updated` |
+| `payment-service` | `update-payment-submodule` | `payment-main-updated` |
+| `profile-service` | `update-profile-service-submodule` | `profile-service-main-updated` |
+| `roadmap-ai-service` | `update-roadmap-ai-service-submodule` | `roadmap-ai-service-main-updated` |
+| `roadmap-service` | `update-roadmap-service-submodule` | `roadmap-service-main-updated` |
+| `spring-boot-admin-server` | `update-spring-boot-admin-server-submodule` | `spring-boot-admin-server-main-updated` |
+| `storage-service` | `update-storage-service-submodule` | `storage-service-main-updated` |
 
-- Install `.github/workflows/update-payment-submodule.yml` and
-  `scripts/update-payment-submodule.sh` on StudyMap's default branch. GitHub
-  checks Payment every 15 minutes; scheduled runs can be delayed. You can also
-  select **Actions → Update Payment submodule → Run workflow** on that branch.
-- For an update after each push to Payment's `main`, install
-  `payment-service/.github/workflows/notify-studymap.yml` in the **Payment
-  repository's `main` branch**. Add a secret named `STUDYMAP_DISPATCH_TOKEN` to
-  that repository. Use a fine-grained token scoped to `MinhPham204/StudyMap` with
-  **Contents: Read and write**. This allows Payment to send a repository dispatch
-  event to StudyMap. Without this secret, notification is skipped and StudyMap's
-  scheduled checks still work.
-- StudyMap's workflow uses its own `GITHUB_TOKEN` with `contents: write`.
-  Repository/organization policies and branch rules must permit the bot to push
-  to the default branch. No personal token is required for scheduled checks of
-  the public Payment repository. Bot commits made with `GITHUB_TOKEN` do not
-  trigger ordinary `push` workflows; account for this if adding deployment CI.
+For each row, the files are `.github/workflows/<stem>.yml` and `scripts/<stem>.sh`. Hocuspocus is a submodule but currently has no corresponding automatic updater in StudyMap.
 
-These files become active only after they are committed and pushed to the
-branches described above. To change which StudyMap branch receives updates,
-change the repository's default branch; Payment continues to track `main`.
+1. Commit/push the updater workflows, helper scripts, and `.gitmodules` to StudyMap's default branch. Workflows check every 15 minutes at staggered offsets, accept the dispatch events above, and support manual runs through **Actions -> Run workflow**. Scheduled runs can be delayed.
+2. Commit/push `<submodule>/.github/workflows/notify-studymap.yml` to that service repository's `main` branch. The sender runs on pushes to `main` or manually.
+3. For push-triggered notifications, configure `STUDYMAP_DISPATCH_TOKEN` in each sender repository: a token scoped to `MinhPham204/StudyMap` with **Contents: Read and write**. A missing token causes the sender to warn and skip; StudyMap's scheduled checks remain available once published.
+4. StudyMap uses its own `GITHUB_TOKEN` with `contents: write`; branch rules and repository policies must allow the bot's push. All updater workflows share concurrency group `update-studymap-submodules`. Bot pushes using `GITHUB_TOKEN` do not trigger ordinary `push` workflows, which matters for deployment CI.
 
-### API Gateway submodule updates
+To move an updated pointer to another StudyMap branch, merge/cherry-pick the update as appropriate. Changing StudyMap's default branch changes the automation's destination; each service still tracks `main`.
 
-The API Gateway link above always opens its `main` branch. GitHub's submodule
-entry still opens the commit recorded by StudyMap.
+## Project structure
 
-The **Update API Gateway submodule** workflow updates only the `api-gateway`
-pointer to the latest Gateway `main` commit on StudyMap's default branch
-(currently `develop`). It skips committing when there is no change.
-
-- Push `.github/workflows/update-api-gateway-submodule.yml` and
-  `scripts/update-api-gateway-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports **Run workflow** manually.
-- Push `api-gateway/.github/workflows/notify-studymap.yml` to the API Gateway
-  repository's `main` branch. In that repository, configure the
-  `STUDYMAP_DISPATCH_TOKEN` secret with the same StudyMap-scoped **Contents:
-  Read and write** permission described for Payment. This sends an
-  `api-gateway-main-updated` event after pushes to Gateway `main`.
-- Without the secret, periodic checks still work after the StudyMap workflow
-  is published. Branch rules must allow the StudyMap bot to push updates.
-- The StudyMap updater workflows use the `update-studymap-submodules`
-  concurrency group, so submodule updates do not push concurrently.
-
-### Docs submodule updates
-
-The Docs link above always opens its `main` branch. The **Update Docs submodule**
-workflow updates only the `docs` pointer to the latest Docs `main` commit on
-StudyMap's default branch (currently `develop`). It skips unchanged pointers.
-
-- Push `.github/workflows/update-docs-submodule.yml` and
-  `scripts/update-docs-submodule.sh` to StudyMap's default branch. The workflow
-  checks every 15 minutes and can also be run manually from **Actions**.
-- Push `docs/.github/workflows/notify-studymap.yml` to the Docs repository's
-  `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's Actions
-  secrets, scoped to StudyMap with **Contents: Read and write**. Pushes to
-  Docs `main` then send a `docs-main-updated` repository dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the same concurrency group as Payment and Gateway.
-
-### MeMap Admin Frontend submodule updates
-
-The Admin Frontend link above always opens its `main` branch. The **Update MeMap
-Admin Frontend submodule** workflow updates only the `memap-admin-frontend`
-pointer to the latest Admin Frontend `main` commit on StudyMap's default branch
-(currently `develop`). It skips unchanged pointers.
-
-- Push `.github/workflows/update-memap-admin-frontend-submodule.yml` and
-  `scripts/update-memap-admin-frontend-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `memap-admin-frontend/.github/workflows/notify-studymap.yml` to the
-  Admin Frontend repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in
-  that repository's Actions secrets, scoped to StudyMap with **Contents: Read
-  and write**. Pushes to Admin Frontend `main` then send a
-  `memap-admin-frontend-main-updated` repository dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### MeMap Frontend submodule updates
-
-The Frontend link above always opens its `main` branch. The **Update MeMap
-Frontend submodule** workflow updates only the `memap-frontend` pointer to the
-latest Frontend `main` commit on StudyMap's default branch (currently `develop`).
-It skips unchanged pointers.
-
-- Push `.github/workflows/update-memap-frontend-submodule.yml` and
-  `scripts/update-memap-frontend-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `memap-frontend/.github/workflows/notify-studymap.yml` to the Frontend
-  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
-  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
-  to Frontend `main` then send a `memap-frontend-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Notification Service submodule updates
-
-The Notification Service link above always opens its `main` branch. The
-**Update Notification Service submodule** workflow updates only the
-`notification-serice` pointer to its latest `main` commit on StudyMap's default
-branch (currently `develop`). The existing repository/submodule name intentionally
-remains `notification-serice`. The workflow skips unchanged pointers.
-
-- Push `.github/workflows/update-notification-service-submodule.yml` and
-  `scripts/update-notification-service-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `notification-serice/.github/workflows/notify-studymap.yml` to the
-  `notification-serice` repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN`
-  in that repository's Actions secrets, scoped to StudyMap with **Contents:
-  Read and write**. Pushes to `main` then send a
-  `notification-service-main-updated` repository dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Profile Service submodule updates
-
-The Profile Service link above always opens its `main` branch. The **Update
-Profile Service submodule** workflow updates only the `profile-service` pointer
-to its latest `main` commit on StudyMap's default branch (currently `develop`).
-It skips unchanged pointers.
-
-- Push `.github/workflows/update-profile-service-submodule.yml` and
-  `scripts/update-profile-service-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `profile-service/.github/workflows/notify-studymap.yml` to the Profile
-  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
-  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
-  to Profile `main` then send a `profile-service-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Roadmap AI Service submodule updates
-
-The Roadmap AI Service link above always opens its `main` branch. The **Update
-Roadmap AI Service submodule** workflow updates only the `roadmap-ai-service`
-pointer to its latest `main` commit on StudyMap's default branch (currently
-`develop`). It skips unchanged pointers.
-
-- Push `.github/workflows/update-roadmap-ai-service-submodule.yml` and
-  `scripts/update-roadmap-ai-service-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `roadmap-ai-service/.github/workflows/notify-studymap.yml` to the Roadmap
-  AI repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
-  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
-  to `main` then send a `roadmap-ai-service-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Roadmap Service submodule updates
-
-The Roadmap Service link above always opens its `main` branch. The **Update
-Roadmap Service submodule** workflow updates only the `roadmap-service` pointer
-to its latest `main` commit on StudyMap's default branch (currently `develop`).
-It skips unchanged pointers.
-
-- Push `.github/workflows/update-roadmap-service-submodule.yml` and
-  `scripts/update-roadmap-service-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `roadmap-service/.github/workflows/notify-studymap.yml` to the Roadmap
-  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
-  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
-  to `main` then send a `roadmap-service-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Spring Boot Admin Server submodule updates
-
-The Spring Boot Admin Server link above always opens its `main` branch. The
-**Update Spring Boot Admin Server submodule** workflow updates only the
-`spring-boot-admin-server` pointer to its latest `main` commit on StudyMap's
-default branch (currently `develop`). It skips unchanged pointers.
-
-- Push `.github/workflows/update-spring-boot-admin-server-submodule.yml` and
-  `scripts/update-spring-boot-admin-server-submodule.sh` to StudyMap's default
-  branch. The workflow checks every 15 minutes and supports manual runs from
-  **Actions**.
-- Push `spring-boot-admin-server/.github/workflows/notify-studymap.yml` to the
-  Spring Boot Admin Server repository's `main` branch. Add
-  `STUDYMAP_DISPATCH_TOKEN` in that repository's Actions secrets, scoped to
-  StudyMap with **Contents: Read and write**. Pushes to `main` then send a
-  `spring-boot-admin-server-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-### Storage Service submodule updates
-
-The Storage Service link above always opens its `main` branch. The **Update
-Storage Service submodule** workflow updates only the `storage-service` pointer
-to its latest `main` commit on StudyMap's default branch (currently `develop`).
-It skips unchanged pointers.
-
-- Push `.github/workflows/update-storage-service-submodule.yml` and
-  `scripts/update-storage-service-submodule.sh` to StudyMap's default branch.
-  The workflow checks every 15 minutes and supports manual runs from **Actions**.
-- Push `storage-service/.github/workflows/notify-studymap.yml` to the Storage
-  repository's `main` branch. Add `STUDYMAP_DISPATCH_TOKEN` in that repository's
-  Actions secrets, scoped to StudyMap with **Contents: Read and write**. Pushes
-  to `main` then send a `storage-service-main-updated` dispatch event.
-- Without the secret, scheduled checks still work once the StudyMap workflow
-  is published. StudyMap branch rules must allow the bot to push updates.
-- This workflow shares the `update-studymap-submodules` concurrency group with
-  the other submodule updaters.
-
-## Project Structure
-
-```
-memap-org-all-repo/
-├── api-gateway/              # Spring Cloud Gateway (port 8090)
-├── profile-service/          # User profiles, MySQL + Redis (port 8082)
-├── roadmap-service/          # Roadmap CRUD, MongoDB + Redis (port 8083/9083)
-├── roadmap-ai-service/       # AI features, Spring AI + pgvector (port 8085)
-├── notification-serice/      # Real-time notifications, SSE (port 8091)
-├── payment-service/          # Stripe integration, credits/subscriptions (port 8087)
-├── storage-service/          # File storage, MinIO + local (port 8088)
-├── hocuspocus-server/        # WebSocket collaboration server (port 1234)
-├── spring-boot-admin-server/ # Monitoring dashboard (port 8095)
-├── memap-frontend/           # User-facing React SPA (port 5173)
-├── memap-admin-frontend/     # Admin Next.js app (port 4000)
-├── docs/                     # Documentation
-├── docker-compose.yml        # Full stack orchestration
-└── openspec/                 # OpenSpec change management
+```text
+StudyMap/
+├── .github/workflows/       # Submodule updater workflows
+├── api-gateway/             # Spring Cloud Gateway MVC
+├── profile-service/         # Profiles and invitations / PostgreSQL
+├── roadmap-service/         # Roadmaps, quizzes, learning / MongoDB
+├── roadmap-ai-service/      # AI / MongoDB + PostgreSQL pgvector
+├── notification-serice/     # Notifications / MongoDB + Redis + SSE
+├── payment-service/         # Credits, subscriptions, Stripe / MongoDB
+├── storage-service/         # File metadata / MongoDB; objects / MinIO
+├── hocuspocus-server/        # Real-time Y.js collaboration
+├── spring-boot-admin-server/ # Service monitoring
+├── memap-frontend/           # React application
+├── memap-admin-frontend/     # Next.js admin application
+├── docs/                    # Documentation submodule
+├── keycloak/                # Local realm import and profile seed script
+├── scripts/                 # Submodule update and data helper scripts
+├── docker-compose.yml       # Backend and shared infrastructure
+├── docker-compose.dev.yml   # Local Keycloak and URL overrides
+├── docker-compose.auth.yml  # Commented-out legacy override
+├── .env                     # Root Compose interpolation
+├── .env.minio               # Shared MinIO credentials
+└── openspec/                # OpenSpec change management
 ```
 
 ## License
