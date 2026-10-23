@@ -1,172 +1,236 @@
 {
-  "id": "tech_map",
-  "realm": "tech_map",
-  "displayName": "MeMap TechMap",
-  "enabled": true,
-  "sslRequired": "none",
-  "registrationAllowed": true,
-  "loginWithEmailAllowed": true,
-  "duplicateEmailsAllowed": false,
-  "resetPasswordAllowed": true,
-  "editUsernameAllowed": true,
-  "roles": {
-    "realm": [
-      {
-        "name": "ADMIN",
-        "description": "Administrator role"
-      },
-      {
-        "name": "TEACHER",
-        "description": "Teacher role"
-      },
-      {
-        "name": "STUDENT",
-        "description": "Student role"
-      }
-    ]
-  },
-  "defaultRoles": [
-    "STUDENT"
-  ],
-  "clients": [
-    {
-      "clientId": "memap-frontend",
-      "name": "MeMap Frontend",
-      "description": "Public client for React Vite student and teacher application",
-      "enabled": true,
-      "publicClient": true,
-      "directAccessGrantsEnabled": true,
-      "standardFlowEnabled": true,
-      "implicitFlowEnabled": false,
-      "rootUrl": "http://localhost:5173",
-      "baseUrl": "http://localhost:5173",
-      "redirectUris": [
-        "http://localhost:5173/*",
-        "http://localhost:5174/*",
-        "*"
-      ],
-      "webOrigins": [
-        "*"
-      ],
-      "attributes": {
-        "post.logout.redirect.uris": "http://localhost:5173/*##http://localhost:5174/*##*"
-      },
-      "protocol": "openid-connect"
-    },
-    {
-      "clientId": "memap-admin",
-      "name": "MeMap Admin Frontend",
-      "description": "Public client for Next.js Admin portal",
-      "enabled": true,
-      "publicClient": true,
-      "directAccessGrantsEnabled": true,
-      "standardFlowEnabled": true,
-      "implicitFlowEnabled": false,
-      "rootUrl": "http://localhost:4000",
-      "baseUrl": "http://localhost:4000",
-      "redirectUris": [
-        "http://localhost:4000/*",
-        "*"
-      ],
-      "webOrigins": [
-        "*"
-      ],
-      "attributes": {
-        "post.logout.redirect.uris": "http://localhost:4000/*##*"
-      },
-      "protocol": "openid-connect"
-    },
-    {
-      "clientId": "memap-admin-client",
-      "name": "MeMap Admin Client Alias",
-      "description": "Alias client id for Next.js Admin portal",
-      "enabled": true,
-      "publicClient": true,
-      "directAccessGrantsEnabled": true,
-      "standardFlowEnabled": true,
-      "implicitFlowEnabled": false,
-      "rootUrl": "http://localhost:4000",
-      "baseUrl": "http://localhost:4000",
-      "redirectUris": [
-        "http://localhost:4000/*",
-        "*"
-      ],
-      "webOrigins": [
-        "*"
-      ],
-      "attributes": {
-        "post.logout.redirect.uris": "http://localhost:4000/*##*"
-      },
-      "protocol": "openid-connect"
-    },
-    {
-      "clientId": "memap-profile-service",
-      "name": "MeMap Profile Service",
-      "description": "Confidential client for profile-service user and role synchronization",
-      "enabled": true,
-      "clientAuthenticatorType": "client-secret",
-      "secret": "change-me-keycloak-client-secret",
-      "publicClient": false,
-      "serviceAccountsEnabled": true,
-      "directAccessGrantsEnabled": true,
-      "standardFlowEnabled": false,
-      "protocol": "openid-connect"
-    }
-  ],
-  "users": [
-    {
-      "username": "admin",
-      "email": "admin@memap.local",
-      "firstName": "Admin",
-      "lastName": "MeMap",
-      "enabled": true,
-      "emailVerified": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Admin@123",
-          "temporary": false
-        }
-      ],
-      "realmRoles": [
-        "ADMIN"
-      ]
-    },
-    {
-      "username": "student-test",
-      "email": "student@memap.local",
-      "firstName": "Student",
-      "lastName": "Demo",
-      "enabled": true,
-      "emailVerified": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Student@123",
-          "temporary": false
-        }
-      ],
-      "realmRoles": [
-        "STUDENT"
-      ]
-    },
-    {
-      "username": "teacher-test",
-      "email": "teacher@memap.local",
-      "firstName": "Teacher",
-      "lastName": "Demo",
-      "enabled": true,
-      "emailVerified": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "Teacher@123",
-          "temporary": false
-        }
-      ],
-      "realmRoles": [
-        "TEACHER"
-      ]
-    }
-  ]
+    "roles":  {
+                  "realm":  [
+                                {
+                                    "name":  "ADMIN"
+                                },
+                                {
+                                    "name":  "TEACHER"
+                                },
+                                {
+                                    "name":  "STUDENT"
+                                }
+                            ]
+              },
+    "sslRequired":  "none",
+    "users":  [
+                  {
+                      "username":  "service-account-memap-profile-service",
+                      "enabled":  true,
+                      "serviceAccountClientId":  "memap-profile-service",
+                      "clientRoles":  {
+                                          "realm-management":  [
+                                                                   "realm-admin"
+                                                               ]
+                                      }
+                  },
+                  {
+                      "firstName":  "Local",
+                      "lastName":  "ADMIN",
+                      "realmRoles":  [
+                                         "ADMIN"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "DevPassword123!",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "email":  "admin.dev@example.test",
+                      "emailVerified":  true,
+                      "enabled":  true,
+                      "username":  "admin.dev"
+                  },
+                  {
+                      "firstName":  "Local",
+                      "lastName":  "TEACHER",
+                      "realmRoles":  [
+                                         "TEACHER"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "DevPassword123!",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "email":  "teacher.dev@example.test",
+                      "emailVerified":  true,
+                      "enabled":  true,
+                      "username":  "teacher.dev"
+                  },
+                  {
+                      "firstName":  "Local",
+                      "lastName":  "STUDENT",
+                      "realmRoles":  [
+                                         "STUDENT"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "DevPassword123!",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "email":  "student.dev@example.test",
+                      "emailVerified":  true,
+                      "enabled":  true,
+                      "username":  "student.dev"
+                  },
+                  {
+                      "username":  "admin",
+                      "email":  "admin@memap.local",
+                      "firstName":  "Admin",
+                      "lastName":  "MeMap",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Admin@123",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "ADMIN"
+                                     ]
+                  },
+                  {
+                      "username":  "student-test",
+                      "email":  "student@memap.local",
+                      "firstName":  "Student",
+                      "lastName":  "Demo",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Student@123",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "STUDENT"
+                                     ]
+                  },
+                  {
+                      "username":  "teacher-test",
+                      "email":  "teacher@memap.local",
+                      "firstName":  "Teacher",
+                      "lastName":  "Demo",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Teacher@123",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "TEACHER"
+                                     ]
+                  }
+              ],
+    "enabled":  true,
+    "loginWithEmailAllowed":  true,
+    "clients":  [
+                    {
+                        "attributes":  {
+                                           "post.logout.redirect.uris":  "http://localhost:5173/*",
+                                           "pkce.code.challenge.method":  "S256"
+                                       },
+                        "protocol":  "openid-connect",
+                        "publicClient":  true,
+                        "enabled":  true,
+                        "redirectUris":  [
+                                             "http://localhost:5173/*"
+                                         ],
+                        "webOrigins":  [
+                                           "http://localhost:5173"
+                                       ],
+                        "standardFlowEnabled":  true,
+                        "directAccessGrantsEnabled":  false,
+                        "defaultClientScopes":  [
+                                                    "basic",
+                                                    "web-origins",
+                                                    "acr",
+                                                    "profile",
+                                                    "roles",
+                                                    "email"
+                                                ],
+                        "clientId":  "memap-frontend"
+                    },
+                    {
+                        "attributes":  {
+                                           "post.logout.redirect.uris":  "http://localhost:4000/*",
+                                           "pkce.code.challenge.method":  "S256"
+                                       },
+                        "protocol":  "openid-connect",
+                        "publicClient":  true,
+                        "enabled":  true,
+                        "redirectUris":  [
+                                             "http://localhost:4000/*"
+                                         ],
+                        "webOrigins":  [
+                                           "http://localhost:4000"
+                                       ],
+                        "standardFlowEnabled":  true,
+                        "directAccessGrantsEnabled":  false,
+                        "defaultClientScopes":  [
+                                                    "basic",
+                                                    "web-origins",
+                                                    "acr",
+                                                    "profile",
+                                                    "roles",
+                                                    "email"
+                                                ],
+                        "clientId":  "memap-admin"
+                    },
+                    {
+                        "clientId":  "memap-profile-service",
+                        "defaultClientScopes":  [
+                                                    "basic",
+                                                    "profile",
+                                                    "roles",
+                                                    "email"
+                                                ],
+                        "secret":  "local-profile-service-secret",
+                        "serviceAccountsEnabled":  true,
+                        "publicClient":  false,
+                        "standardFlowEnabled":  false,
+                        "enabled":  true,
+                        "directAccessGrantsEnabled":  true
+                    },
+                    {
+                        "attributes":  {
+                                           "post.logout.redirect.uris":  "http://localhost:4000/*",
+                                           "pkce.code.challenge.method":  "S256"
+                                       },
+                        "protocol":  "openid-connect",
+                        "publicClient":  true,
+                        "enabled":  true,
+                        "redirectUris":  [
+                                             "http://localhost:4000/*"
+                                         ],
+                        "webOrigins":  [
+                                           "http://localhost:4000"
+                                       ],
+                        "standardFlowEnabled":  true,
+                        "directAccessGrantsEnabled":  false,
+                        "defaultClientScopes":  [
+                                                    "basic",
+                                                    "web-origins",
+                                                    "acr",
+                                                    "profile",
+                                                    "roles",
+                                                    "email"
+                                                ],
+                        "clientId":  "memap-admin-client"
+                    }
+                ],
+    "resetPasswordAllowed":  false,
+    "realm":  "tech_map",
+    "registrationAllowed":  false
 }
