@@ -121,3 +121,6 @@ upload/
 **/*.pem
 **/coverage/
 .gitnexus
+
+### Local acceptance environment and seed tooling ###
+/scripts/c-acceptance/
