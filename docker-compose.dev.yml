@@ -26,7 +26,7 @@ services:
       - memap-network
   profile-service:
     environment:
-      POSTGRES_DATASOURCE_URL: jdbc:postgresql://profile-db:5432/profile_service
+      POSTGRES_DATASOURCE_URL: jdbc:postgresql://memap-postgres:5432/profile-db
       GATEWAY_URL: http://localhost:8090
       KEYCLOAK_IDP_URL: http://keycloak:8080
       KEYCLOAK_REALM: tech_map
