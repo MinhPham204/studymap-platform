@@ -2,24 +2,25 @@
 
 ## Why
 
-C1 provides private classes, but teachers cannot allocate a published roadmap or learning activity to a class/group with independent schedules. C2 must preserve class, allocation and version identity so subsequent learning results cannot mix between classes.
+> **Contract reconciliation (2026-10-29):** For new allocation flows, use `roadmapId` and the current Published roadmap; do not pin or switch `roadmapVersionId`. Existing version-bound allocation records remain read-compatible as legacy evidence only. The current product direction in `author-named-roadmap-variants-with-reusable-content` supersedes every version-selection/switch clause in this proposal. Group, membership, schedule and announcement requirements remain in scope.
+
+C1 provides private classes, but teachers cannot allocate the current Published roadmap or learning activity to a class/group with independent schedules. C2 must preserve class and allocation identity plus immutable learning evidence so subsequent results cannot mix between classes.
 
 ## What Changes
 
 - Manage class groups and validate members against the current class roster.
-- Allocate one or more published roadmaps and approved quiz/flashcard/assignment content to a class or group with start dates, deadlines and completion requirements.
-- D08 confirmed by the project owner on 2026-10-22: retain the assigned version until the teacher explicitly selects a newer published version.
+- Allocate one or more roadmaps with current Published content and approved class/group learning content with start dates, deadlines and completion requirements.
+- The earlier D08 decision to pin and explicitly switch an assigned Published version is superseded for new flows; existing version-bound records remain legacy read-only identity.
 - D14 confirmed by the project owner on 2026-10-22: class/group deadlines, late submissions allowed and identified as late. No individual deadline overrides in this change.
 - Support setting, editing and removing node deadlines and synchronizing the effective schedule with learning/submission APIs.
-- Provide class/group announcements and version-change notifications, and an authenticated integration contract for A/B exposing classId, allocationId, versionId and learner access.
+- Provide class/group announcements and roadmap/content-change notifications, and an authenticated integration contract for A/B exposing classId, allocationId, roadmapId and learner access.
 - Deliver connected screens, persistence/authorization/integration tests and C2 acceptance evidence.
-- Quyết định giao diện 29/10/2026: roadmap được giao xuất hiện trong tab Roadmap/Shared With Me của học sinh; mở trang `/roadmap/{id}` hiện hữu với ngữ cảnh lớp/lần giao. Trang lớp chỉ quản lý giao học, lịch và báo cáo, không chứa khu học riêng.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `class-allocation`: Class groups, version-bound learning allocations, schedules, announcements and learner access.
+- `class-allocation`: Class groups, current-Published roadmap allocations, schedules, announcements and learner access.
 
 ### Modified Capabilities
 
@@ -29,4 +30,4 @@ None. Existing C1 enrollment remains code/link confirmation as approved under D0
 
 Extend roadmap-service classes and learning modules, memap-frontend class screens and notification integration. Reuse the existing MongoDB, JWT security and notification transport.
 
-Observed dependency gap: RoadMap currently stores mutable nodes/edges with no published version entity or versionId. QuizAttempt and AssignmentSubmission currently lack allocation/version scope. C2 cannot treat visibility or a roadmapId as a published version, or claim isolation while using the old result APIs. A2 publication and the B2 version/allocation contract must be supplied or separately authorized before those integration tasks proceed; implementing A2 is not silently included in C2.
+The project owner previously authorized expanding `a1-realtime-draft-publish` to implement version pin/switch behavior under the earlier D08 contract. That behavior is superseded for new allocations by `author-named-roadmap-variants-with-reusable-content`; do not implement or expose new version pin/switch workflows from this change. C2 continues to cover class/group allocation, approved content, schedules, notifications and learner access. Keep legacy version identity readable without reassigning it, and preserve result isolation through allocation identity and immutable evidence snapshots.
