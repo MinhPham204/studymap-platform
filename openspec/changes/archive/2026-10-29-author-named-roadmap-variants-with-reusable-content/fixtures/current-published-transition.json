@@ -1,0 +1,84 @@
+{
+  "description": "Synthetic test fixture only. Never load into a shared or production database.",
+  "roadmap": {
+    "roadmapId": "roadmap-fixture-01",
+    "ownerId": "teacher-fixture-01",
+    "currentPublished": {
+      "publishEventId": "publish-fixture-01",
+      "checkpointId": "roadmap-fixture-01:10",
+      "name": "Intro to Algorithms",
+      "nodes": [
+        { "nodeId": "node-shared-01", "title": "Big O", "activities": ["quiz-source-01"] },
+        { "nodeId": "node-removed-01", "title": "Legacy complexity" }
+      ]
+    },
+    "draft": {
+      "checkpointId": "roadmap-fixture-01:12",
+      "basePublishEventId": "publish-fixture-01",
+      "nodes": [
+        { "nodeId": "node-shared-01", "title": "Big O notation", "activities": ["quiz-source-01"] },
+        { "nodeId": "node-new-01", "title": "Space complexity" }
+      ]
+    }
+  },
+  "allocations": [
+    {
+      "allocationId": "allocation-class-01",
+      "classId": "class-fixture-01",
+      "roadmapId": "roadmap-fixture-01",
+      "placementOverrides": [
+        { "placementId": "placement-class-01", "targetNodeId": "node-shared-01", "assetId": "quiz-class-copy-01" }
+      ]
+    },
+    {
+      "allocationId": "allocation-class-02",
+      "classId": "class-fixture-02",
+      "roadmapId": "roadmap-fixture-01",
+      "placementOverrides": [
+        { "placementId": "placement-orphan-02", "targetNodeId": "node-removed-01", "assetId": "assignment-class-02" }
+      ]
+    }
+  ],
+  "assets": {
+    "quiz-source-01": { "type": "QUIZ", "ownerId": "teacher-fixture-01", "state": "IN_USE" },
+    "quiz-copy-01": { "type": "QUIZ", "ownerId": "teacher-fixture-01", "state": "DRAFT", "copiedFrom": "quiz-source-01" },
+    "quiz-class-copy-01": { "type": "QUIZ", "ownerId": "teacher-fixture-01", "state": "IN_USE", "copiedFrom": "quiz-source-01" },
+    "assignment-class-02": { "type": "ASSIGNMENT", "ownerId": "teacher-fixture-01", "state": "IN_USE" },
+    "flashcard-source-01": { "type": "FLASHCARD", "ownerId": "teacher-fixture-01", "state": "IN_USE" }
+  },
+  "evidence": [
+    {
+      "kind": "QUIZ_ATTEMPT",
+      "evidenceId": "attempt-submitted-01",
+      "allocationId": "allocation-class-01",
+      "roadmapId": "roadmap-fixture-01",
+      "logicalActivityId": "activity-quiz-01",
+      "assetId": "quiz-source-01",
+      "status": "SUBMITTED",
+      "contentSnapshot": { "question": "Fixture question, original wording" },
+      "result": { "score": 1 }
+    },
+    {
+      "kind": "QUIZ_ATTEMPT",
+      "evidenceId": "attempt-open-02",
+      "allocationId": "allocation-class-02",
+      "roadmapId": "roadmap-fixture-01",
+      "logicalActivityId": "activity-quiz-01",
+      "assetId": "quiz-source-01",
+      "status": "IN_PROGRESS",
+      "contentSnapshot": { "question": "Fixture question, original wording" },
+      "answers": []
+    },
+    {
+      "kind": "ASSIGNMENT_SUBMISSION",
+      "evidenceId": "submission-legacy-01",
+      "allocationId": "allocation-class-01",
+      "roadmapId": "roadmap-fixture-01",
+      "roadmapVersionId": "legacy-version-v1",
+      "assetId": "assignment-class-02",
+      "status": "SUBMITTED",
+      "contentSnapshot": { "prompt": "Legacy assignment prompt" },
+      "result": { "status": "UN-GRADED" }
+    }
+  ]
+}
