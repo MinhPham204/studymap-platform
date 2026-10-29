@@ -13,6 +13,7 @@ C1 provides private classes, but teachers cannot allocate a published roadmap or
 - Support setting, editing and removing node deadlines and synchronizing the effective schedule with learning/submission APIs.
 - Provide class/group announcements and version-change notifications, and an authenticated integration contract for A/B exposing classId, allocationId, versionId and learner access.
 - Deliver connected screens, persistence/authorization/integration tests and C2 acceptance evidence.
+- Quyết định giao diện 29/10/2026: roadmap được giao xuất hiện trong tab Roadmap/Shared With Me của học sinh; mở trang `/roadmap/{id}` hiện hữu với ngữ cảnh lớp/lần giao. Trang lớp chỉ quản lý giao học, lịch và báo cáo, không chứa khu học riêng.
 
 ## Capabilities
 

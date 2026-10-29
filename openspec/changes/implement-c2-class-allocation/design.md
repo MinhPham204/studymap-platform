@@ -14,6 +14,10 @@ Non-goals: silently implementing A2 publication, inventing version identifiers f
 
 ## Decisions
 
+- Bổ sung xác nhận 29/10/2026: flashcard được giao xuất hiện ở StudentFlashcardsPage, học bằng FlashcardStudyPage và FlashcardService hiện hữu. API danh sách chung bổ sung metadata className/scope từ snapshot được phép; start theo allocation, còn đọc/đánh giá/kết thúc dùng API phiên chung đã kiểm tra scope. Loại giao diện flashcard trực tiếp trên roadmap; Activity/tiến độ vẫn tham chiếu kết quả phiên đúng allocation/version.
+
+- Luồng được người dùng chốt ngày 29/10/2026: danh sách Roadmap hiển thị các lần giao học sinh còn quyền; cùng nguồn ở hai lớp có hai mục phân biệt tên lớp. Dùng lại ViewRoadmapPage, RoadmapViewer và ContentView; tải snapshot qua API allocation, không gọi API Draft để thay thế. URL giữ classId/allocationId; server chọn version đang giao và kiểm tra quyền/start date. Tiến độ và bài làm tiếp tục dùng scope allocation/version. Bỏ reader/bài làm khỏi ClassAllocations, giữ cấu hình/quản lý và link mở roadmap. Không thêm service/realm/stack/seed riêng.
+
 - D08 and D14 were explicitly approved in conversation on 2026-10-22: pin until explicit teacher switch; deadlines at class/group level; allow late submissions and classify them. These are confirmed product decisions, not test evidence.
 - Keep the class/group/allocation module in roadmap-service and extend existing class screens. A separate service would add deployment and consistency costs without an existing boundary requiring it.
 - Store groups and allocations separately with immutable classId and server-generated allocationId. Owner/member checks always resolve the parent class. Group targeting additionally checks current roster membership, preventing stale group records from granting access after leaving.
@@ -23,6 +27,12 @@ Non-goals: silently implementing A2 publication, inventing version identifiers f
 - Use the existing notification transport and add explicit class/group event/template support. Resolve recipients server-side; test delivery and access after roster changes.
 
 ## Dependency gate
+
+### Cập nhật được phép ngày 29/10/2026
+
+Người dùng đã cho phép triển khai bổ sung publication tối thiểu A2 và tích hợp scoped learning B2 để hoàn thành C2 ("oke cứ làm đi"). Yêu cầu review được coi là đã hoàn tất theo chỉ dẫn người dùng. Dependency gate về quyền mở rộng A/B đã được gỡ; các đoạn khảo sát 22/10 bên dưới mô tả trạng thái trước phiên này, không phải lệnh chặn triển khai hiện tại.
+
+Hợp đồng đang triển khai được ghi tại `docs/roadmap-service/API.md`: snapshot insert-only, allocation/version giữ riêng, engine học hiện hữu nhận nội dung snapshot qua scope do server xác định. Không tự chốt D01/D02/D10/D11/D12 và không tuyên bố hoàn tất các phase sau C2.
 
 Allocation/version/learning integration is paused on an observed dependency, not an OpenSpec CLI blocked state: A2 publication and the allocation/version-aware B2 contract are missing. The owner must authorize expanding work into these A/B areas or provide their actual implementation/contract. Do not claim C2 integration done using mocked versions or the old global result paths. The final persistence/API details of those dependencies must be reconciled before integration code is written. The owner subsequently requested independent work: tasks 1.1 and 1.2 (class groups) can proceed using C1 alone.
 

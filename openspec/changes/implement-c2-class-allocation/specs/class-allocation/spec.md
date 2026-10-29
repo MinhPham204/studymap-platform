@@ -28,6 +28,32 @@ The system SHALL let owners allocate published roadmap versions and approved qui
 - **WHEN** a class receives several published roadmaps
 - **THEN** students can distinguish and open each authorized allocation
 
+### Requirement: Assigned roadmaps use the existing roadmap page
+The system SHALL show authorized class/group roadmap allocations in the learner's existing Roadmap tab. Opening an allocation SHALL use the existing roadmap canvas and node-content panel with its immutable assigned snapshot, schedule and scoped learning results. Class detail SHALL provide management and navigation rather than a separate learner workspace. The system SHALL NOT silently open the mutable source or global result scope when allocation access fails.
+
+#### Scenario: Open a roadmap shared by a class
+- **WHEN** a learner opens an assigned roadmap from the Roadmap tab or class link
+- **THEN** the existing roadmap page opens the assigned snapshot and submits learning evidence within that class/allocation/version
+
+#### Scenario: Same roadmap in two classes
+- **WHEN** the learner has two allocations of one roadmap
+- **THEN** the list distinguishes their classes and each link retains its own schedule and result scope
+
+#### Scenario: Access revoked or start date not reached
+- **WHEN** an allocation link is opened without current access or before its start date
+- **THEN** content access is denied without falling back to the mutable roadmap source
+
+### Requirement: Assigned flashcards use the existing Flashcard tab
+The system SHALL list authorized assigned flashcard sets in the learner's existing Flashcard tab and use the existing flashcard study page. Each class allocation SHALL keep its own session progress and published snapshot. Flashcards SHALL NOT have a separate study interface embedded directly in the roadmap page.
+
+#### Scenario: Same set assigned in two classes
+- **WHEN** a student receives the same flashcard source in two classes
+- **THEN** the Flashcard tab distinguishes both class allocations and studying one does not complete the other
+
+#### Scenario: Resume a scoped flashcard session
+- **WHEN** the student resumes, rates or completes an assigned session through the existing study page
+- **THEN** the common session APIs enforce membership and version scope and persist its own result
+
 ### Requirement: Explicit version selection
 An allocation SHALL retain its selected published version when a newer source version appears. Only its owner SHALL explicitly switch it to another published version of the same roadmap. Switching SHALL preserve the prior version's learning evidence without counting it as new-version evidence.
 
