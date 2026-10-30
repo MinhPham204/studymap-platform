@@ -187,4 +187,3 @@ Dữ liệu Quiz/Assignment/Flashcard và result cũ MUST tiếp tục đọc đ
 #### Scenario: Bài làm cũ chỉ có roadmapVersionId
 - **WHEN** giáo viên mở result được tạo trước chuyển đổi
 - **THEN** UI đánh dấu nguồn legacy và hiển thị dữ liệu thật còn lưu, không tuyên bố đã khôi phục full Published graph cũ
-

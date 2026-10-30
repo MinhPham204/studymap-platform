@@ -63,4 +63,3 @@ Sau Publish thành công, hệ thống MUST thông báo cho học sinh có quy�
 #### Scenario: Một học sinh ở hai lớp
 - **WHEN** học sinh thuộc hai allocations của cùng roadmap
 - **THEN** thông báo và quyền truy cập giữ ngữ cảnh từng allocation, không trộn dữ liệu riêng lớp
-

@@ -118,4 +118,3 @@ Hệ thống MUST kiểm tra quyền của người gọi trước khi đọc ho
 #### Scenario: Người không có quyền đọc Draft
 - **WHEN** người gọi không có quyền xem Draft yêu cầu đọc Draft
 - **THEN** hệ thống từ chối yêu cầu và không trả nội dung Draft
-

@@ -39,3 +39,10 @@ Partial delivery on 2026-10-22: class/group compose/list, enrollment-aware audie
 - C3-C6 remain subsequent phases with their own pending decisions; this change does not declare them complete.
 
 Real Chrome/Keycloak/gateway acceptance on 2026-10-22 passed current groups/announcements including Redis outage and retry (consolidated runner 13/13). See ACCEPTANCE.md. Tasks 4.1/4.2/5.1 remain partial: allocation/version/schedule integration and required review are outstanding.
+
+## Merge và tương thích dữ liệu cũ — 29/10/2026
+
+Owner C, reviewer B và A/B. Repo tổng, docs, roadmap-service và memap-frontend. Luồng mới dùng current Published của upstream; không coi các test legacy là nghiệm thu luồng mới.
+
+- [x] 6.1 Resolve conflict và tách API version-bound legacy khỏi API current Published để không trùng mapping; giữ các kết quả cũ, tab Roadmap/Flashcard và luồng xuất bản mới.
+- [x] 6.2 Chạy build/test/lint phù hợp, ghi giới hạn/baseline trong ACCEPTANCE.md, push các repo sở hữu lên vutran trước khi cập nhật gitlink repo tổng. Không archive hoặc seed/migrate dữ liệu thật.

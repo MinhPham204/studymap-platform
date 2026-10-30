@@ -130,3 +130,7 @@ upload/
 
 ### Local acceptance environment and seed tooling ###
 /scripts/c-acceptance/
+
+# Báo cáo nghiệm thu riêng: nội dung chung nằm trong ACCEPTANCE.md
+/ACCEPTANCE_C[1-6].md
+/ACCEPTANCE_C3_GUARD.md

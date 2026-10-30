@@ -10,7 +10,7 @@
 
 ## 3. Integration evidence
 
-- [x] 3.1 Run the affected backend tests and C1/C2 regressions, record actual results and remaining browser/evidence-integration limitations in ACCEPTANCE_C3_GUARD.md, update task_nguoi_c.md without closing the full C3 checklist, and pass strict OpenSpec validation.
+- [x] 3.1 Run the affected backend tests and C1/C2 regressions, record actual results and remaining browser/evidence-integration limitations in ACCEPTANCE.md, update task_nguoi_c.md without closing the full C3 checklist, and pass strict OpenSpec validation.
 
 ## Workflow follow-up
 
