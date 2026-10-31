@@ -1,0 +1,60 @@
+# Local: docker compose --env-file .env.local-runtime -f docker-compose.yml -f docker-compose.local.yml up -d
+# Dùng lại volume hiện có. Không dùng đồng thời docker-compose.auth.yml.
+services:
+  api-gateway:
+    environment:
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://host.docker.internal:8080/realms/tech_map/protocol/openid-connect/certs
+  ai-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: roadmap_ai
+      POSTGRES_USER: roadmap_ai
+      POSTGRES_PASSWORD: ${LOCAL_AI_PASSWORD:?Missing local AI database password}
+    volumes:
+      - ai-postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-ai-db.sql:/docker-entrypoint-initdb.d/01-ai.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U roadmap_ai -d roadmap_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - memap-network
+    restart: unless-stopped
+  profile-service:
+    environment:
+      POSTGRES_USERNAME: ${LOCAL_PROFILE_USERNAME:?Missing existing profile database username}
+      POSTGRES_PASSWORD: ${LOCAL_PROFILE_PASSWORD:?Missing existing profile database password}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GATEWAY_URL: http://localhost:8090
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_SQL_INIT_MODE: never
+  roadmap-ai-service:
+    environment:
+      POSTGRES_URL: jdbc:postgresql://ai-db:5432/roadmap_ai
+      POSTGRES_USERNAME: roadmap_ai
+      POSTGRES_PASSWORD: ${LOCAL_AI_PASSWORD:?Missing local AI database password}
+      POSTGRES_AI_SCHEMA: ai
+      PGVECTOR_SCHEMA: ai
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    depends_on:
+      ai-db:
+        condition: service_healthy
+  payment-service:
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/payment?replicaSet=rs0&directConnection=true
+    depends_on:
+      mongodb:
+        condition: service_healthy
+  notification-service:
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/notification_service?replicaSet=rs0&directConnection=true
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+volumes:
+  ai-postgres-data:
