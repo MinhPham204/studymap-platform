@@ -47,8 +47,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-admin}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -90,6 +90,10 @@ services:
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PROFILE_SERVICE_URL=http://profile-service:8082/profile
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=${RABBITMQ_DEFAULT_USER:-admin}
+      - RABBITMQ_PASSWORD=${RABBITMQ_DEFAULT_PASS:-admin}
     depends_on:
       profile-db:
         condition: service_healthy
@@ -151,6 +155,10 @@ services:
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - NOTIFICATION_SERVICE_URL=http://notification-service:8091/notification
       - MONGODB_URI=mongodb://mongodb:27017/notification-db?directConnection=true
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=${RABBITMQ_DEFAULT_USER:-admin}
+      - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_DEFAULT_PASS:-admin}
     depends_on:
       mongodb:
         condition: service_healthy

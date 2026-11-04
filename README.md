@@ -41,7 +41,7 @@ flowchart TB
     Hocuspocus --> Mongo
     Storage --> MinIO[MinIO :9000]
     AI --> Providers[OpenAI / Tavily]
-    Payment --> Stripe[Stripe]
+    Payment --> PayOS[PayOS live checkout]
 ```
 
 Redis supports caching, streams, and Pub/Sub. RabbitMQ supports asynchronous service events. Spring Boot Admin monitors the registered Spring services.
@@ -107,7 +107,7 @@ There is no MySQL service in the root Compose configuration. Named volumes retai
 - AI roadmap generation through an in-process asynchronous pipeline with Tavily research, structure generation, content expansion, progress events, and retry support.
 - Spring AI uses OpenAI chat (`OPENAI_MODEL`, default `gpt-4o-mini`), OpenAI embeddings (`text-embedding-3-small`), PostgreSQL pgvector, and JDBC chat memory. The current application configuration does not use Groq or Pinecone.
 - Template-based notifications with REST/internal API ingestion, Redis Streams retry/DLQ handling, and SSE delivery.
-- Credit accounts, subscription plans, Stripe integration, and payment events.
+- Credit grants, VND plan catalog, PayOS live payment orders, and payment events.
 - File upload/download, checksums, ownership checks, and MinIO storage. Storage's configured default backend is `minio`, with a 1024 MB multipart limit.
 - Keycloak login and role-based application access (`STUDENT`, `TEACHER`, `ADMIN`), profiles, and invitations.
 - Admin screens for users, invitations, categories, and roadmaps.
@@ -302,7 +302,7 @@ StudyMap/
 ├── roadmap-service/         # Roadmaps, quizzes, learning / MongoDB
 ├── roadmap-ai-service/      # AI / MongoDB + PostgreSQL pgvector
 ├── notification-serice/     # Notifications / MongoDB + Redis + SSE
-├── payment-service/         # Credits, subscriptions, Stripe / MongoDB
+├── payment-service/         # Credits, subscriptions, PayOS / MongoDB
 ├── storage-service/         # File metadata / MongoDB; objects / MinIO
 ├── hocuspocus-server/        # Real-time Y.js collaboration
 ├── spring-boot-admin-server/ # Service monitoring
