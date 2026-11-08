@@ -1,0 +1,68 @@
+# Local development override. Run from the repository root:
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Database, volumes, networking, and dependencies are inherited from the base file.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8080
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-admin-password
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keycloak-dev-data:/opt/keycloak/data
+      - ./keycloak/tech_map-realm.json:/opt/keycloak/data/import/tech_map-realm.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/localhost/9000; printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - memap-network
+  profile-service:
+    environment:
+      POSTGRES_DATASOURCE_URL: jdbc:postgresql://memap-postgres:5432/profile-db
+      GATEWAY_URL: http://localhost:8090
+      KEYCLOAK_IDP_URL: http://keycloak:8080
+      KEYCLOAK_REALM: tech_map
+      KEYCLOAK_CLIENT_ID: memap-profile-service
+      KEYCLOAK_CLIENT_SECRET: local-profile-service-secret
+    depends_on:
+      keycloak:
+        condition: service_healthy
+  roadmap-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+  notification-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+  storage-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+  roadmap-ai-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+  payment-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+      # Issuer matches Keycloak's public hostname; JWK uses the Docker service name.
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
+    depends_on:
+      keycloak:
+        condition: service_healthy
+  api-gateway:
+    environment:
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  keycloak-dev-data:

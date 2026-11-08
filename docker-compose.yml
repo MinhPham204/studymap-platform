@@ -83,7 +83,9 @@ services:
     env_file:
       - ./profile-service/.env
     environment:
-      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://profile-db:5432/profile_service
+      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile-db
+      - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
+      - KEYCLOAK_REALM=${KEYCLOAK_REALM:-tech_map}
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PROFILE_SERVICE_URL=http://profile-service:8082/profile
@@ -117,7 +119,8 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
-      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
+      - STORAGE_REST_URL=http://storage-service:8088/storage
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap-db?directConnection=true
     depends_on:
       mongodb:
         condition: service_healthy
@@ -147,7 +150,10 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - NOTIFICATION_SERVICE_URL=http://notification-service:8091/notification
+      - MONGODB_URI=mongodb://mongodb:27017/notification-db?directConnection=true
     depends_on:
+      mongodb:
+        condition: service_healthy
       redis:
         condition: service_healthy
       spring-boot-admin-server:
@@ -168,7 +174,7 @@ services:
     ports:
       - "9000:9000"
       - "9001:9001"
-    # Credentials match storage-service/.env; this file is ignored by Git.
+    # Shared MinIO credentials, also loaded by storage-service.
     env_file:
       - ./.env.minio
     command: server /data --console-address ":9001"
@@ -191,15 +197,19 @@ services:
       - "8088:8088"
     env_file:
       - ./storage-service/.env
+      - ./.env.minio
     environment:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - STORAGE_SERVICE_URL=http://storage-service:8088/storage
+      - STORAGE_MONGO_URI=mongodb://mongodb:27017/storage-db?directConnection=true
       - STORAGE_MINIO_ENDPOINT=http://minio:9000
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
     depends_on:
+      mongodb:
+        condition: service_healthy
       spring-boot-admin-server:
         condition: service_healthy
       rabbitmq:
@@ -222,7 +232,7 @@ services:
     ports:
       - "1234:1234"
     environment:
-      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap-db?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - HOCUSPOCUS_PORT=1234
@@ -252,14 +262,24 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - ROADMAP_AI_SERVICE_URL=http://roadmap-ai-service:8085/ai
+      - POSTGRES_URL=jdbc:postgresql://memap-postgres:5432/profile-db
+      - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
-      - MONGODB_URL=mongodb://mongodb:27017/roadmap_ai?directConnection=true
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap-ai-db?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - RABBITMQ_HOST=rabbitmq
       - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
       - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
+      - POSTGRES_USERNAME=profile_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me-postgres-password}
+      - POSTGRES_AI_SCHEMA=ai
+      - PGVECTOR_SCHEMA=ai
+      - MONGODB_URL=mongodb://host.docker.internal:27017/roadmap_ai
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-dummy_tavily_key}
     depends_on:
+      profile-db:
+        condition: service_healthy
       mongodb:
         condition: service_healthy
       redis:
@@ -295,7 +315,12 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+      - MONGO_URI=mongodb://mongodb:27017/payment-db?replicaSet=rs0&directConnection=true
+      - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
+      - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
     depends_on:
+      mongodb:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
