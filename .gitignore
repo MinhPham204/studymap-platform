@@ -124,7 +124,6 @@ upload/
 **/coverage/
 .gitnexus
 
-### Local acceptance environment and seed tooling ###
 /scripts/c-acceptance/
 
 # Báo cáo nghiệm thu riêng: nội dung chung nằm trong ACCEPTANCE.md
