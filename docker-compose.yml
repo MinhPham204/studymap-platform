@@ -89,6 +89,7 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PROFILE_SERVICE_URL=http://profile-service:8082/profile
+      - SECURITY_INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
@@ -125,6 +126,7 @@ services:
       - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
       - STORAGE_REST_URL=http://storage-service:8088/storage
       - MONGODB_URL=mongodb://mongodb:27017/roadmap-db?directConnection=true
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -154,6 +156,8 @@ services:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - NOTIFICATION_SERVICE_URL=http://notification-service:8091/notification
+      - PROFILE_SERVICE_URL=http://profile-service:8082/profile
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - MONGODB_URI=mongodb://mongodb:27017/notification-db?directConnection=true
       - SPRING_RABBITMQ_HOST=rabbitmq
       - SPRING_RABBITMQ_PORT=5672
@@ -177,8 +181,8 @@ services:
       - memap-network
 
   minio:
-    image: minio/minio:latest
-    pull_policy: never
+    image: docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    pull_policy: missing
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -189,7 +193,7 @@ services:
     volumes:
       - minio-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "silo", "healthcheck", "ready"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -215,6 +219,7 @@ services:
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -244,6 +249,9 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - HOCUSPOCUS_PORT=1234
+      - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
+      - PROFILE_SERVICE_URL=http://profile-service:8082/profile
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -324,6 +332,7 @@ services:
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
       - MONGO_URI=mongodb://mongodb:27017/payment-db?replicaSet=rs0&directConnection=true
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
       - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
     depends_on:
@@ -358,6 +367,7 @@ services:
       - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
       - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
       - PROFILE_SERVICE_URI=${PROFILE_SERVICE_URI:-http://profile-service:8082}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - ROADMAP_SERVICE_URI=${ROADMAP_SERVICE_URI:-http://roadmap-service:8083}
       - AI_SERVICE_URI=${AI_SERVICE_URI:-http://roadmap-ai-service:8085}
       - LEARNING_SERVICE_URI=${LEARNING_SERVICE_URI:-http://roadmap-service:8083}

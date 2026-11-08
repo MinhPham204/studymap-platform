@@ -1,5 +1,6 @@
 # Local development override. Run from the repository root:
 # docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# The PayOS ngrok tunnel starts with this development stack; set NGROK_AUTHTOKEN in the root .env.
 # Database, volumes, networking, and dependencies are inherited from the base file.
 services:
   keycloak:
@@ -32,15 +33,19 @@ services:
       KEYCLOAK_REALM: tech_map
       KEYCLOAK_CLIENT_ID: memap-profile-service
       KEYCLOAK_CLIENT_SECRET: local-profile-service-secret
+      SECURITY_INTERNAL_API_KEY: local-admin-revocation-dev-key
     depends_on:
       keycloak:
         condition: service_healthy
   roadmap-service:
     environment:
       GATEWAY_URL: http://localhost:8090
+      INTERNAL_API_KEY: local-admin-revocation-dev-key
   notification-service:
     environment:
       GATEWAY_URL: http://localhost:8090
+      PROFILE_SERVICE_URL: http://profile-service:8082/profile
+      INTERNAL_API_KEY: local-admin-revocation-dev-key
   storage-service:
     environment:
       GATEWAY_URL: http://localhost:8090
@@ -50,6 +55,7 @@ services:
   payment-service:
     environment:
       GATEWAY_URL: http://localhost:8090
+      INTERNAL_API_KEY: local-admin-revocation-dev-key
       # Issuer matches Keycloak's public hostname; JWK uses the Docker service name.
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
@@ -60,9 +66,28 @@ services:
     environment:
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
+      INTERNAL_API_KEY: local-admin-revocation-dev-key
     depends_on:
       keycloak:
         condition: service_healthy
+  hocuspocus-server:
+    environment:
+      INTERNAL_API_KEY: local-admin-revocation-dev-key
+      PROFILE_SERVICE_URL: http://profile-service:8082/profile
+    depends_on:
+      profile-service:
+        condition: service_healthy
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: ["http", "api-gateway:8090"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in the root .env}
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - memap-network
 
 volumes:
   keycloak-dev-data:

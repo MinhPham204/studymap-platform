@@ -63,3 +63,14 @@ Không cần B/C review theo quyết định của chủ dự án. Không chạy
 ### Giới hạn
 
 Quiz tạm được giữ trong navigation state, nên reload trực tiếp route `/quizzes/new/questions` sẽ yêu cầu bắt đầu lại; không có asset nào được tạo trước Save đầu. Cảnh báo đóng trang phụ thuộc việc trình duyệt cho phép hiển thị `beforeunload` prompt. Test Mongo rollback thực tế còn chờ môi trường rehearsal được cấu hình.
+
+## Điều chỉnh bổ sung: ẩn lịch Quiz ở node và Content Library (2026-11-05)
+
+- Phát hiện `CreateQuizModal` dùng chung vẫn hiển thị Start/End ở ngữ cảnh node và Content Library. Modal hiện chỉ hiển thị hai trường này cho context `class`; submit ở node/library không gửi `startDate` hoặc `endDate`.
+- Phát hiện thêm điểm tạo Quiz trong `ContentView` vẫn gọi API tạo/gắn trực tiếp, đi vòng qua trang câu hỏi tạm. Điểm này hiện chuyển sang `/quizzes/new/questions` với metadata/context node như `NodeActivityEditor`; không tạo Quiz trước câu hỏi đầu tiên.
+- Các file sửa: `memap-frontend/src/features/roadmap/components/quizz/CreateQuizModal.tsx`, `memap-frontend/src/features/roadmap/components/right-panel/content/ContentView.tsx`, `memap-frontend/src/pages/ContentLibraryPage.tsx`; cập nhật task 3.3 và báo cáo này.
+- `npm.cmd run build` — **PASS**; còn cảnh báo ảnh Keycloak chưa resolve và bundle lớn.
+- `git diff --check` trên các file sửa — **PASS**.
+- `npm.cmd run type-check` — **FAIL** do nhiều lỗi hiện có ở các module khác trong checkout. Chạy lại sau chỉnh sửa, không có chẩn đoán TypeScript cho `CreateQuizModal.tsx`, `ContentView.tsx` hoặc `ContentLibraryPage.tsx`; lỗi tổng thể vẫn nằm ngoài các file này.
+- Browser/UI test — **NOT RUN** theo yêu cầu trước đó.
+- Không đổi modal tạo Quiz ở ngữ cảnh class. Không thực hiện migration hoặc thay dữ liệu.

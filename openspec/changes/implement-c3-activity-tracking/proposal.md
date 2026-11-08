@@ -1,5 +1,7 @@
 # Proposal
 
+> **Cập nhật hợp đồng 07/11/2026:** D05 và D04 mới được ghi trong `docs/implementation-plan/DECISIONS.md` và change `a5-activity-tracking-video-quiz-gate`. Các mô tả 30 giây đọc/YouTube bên dưới phản ánh đề xuất C3 cũ, không phải tiêu chí nghiệm thu A5 hiện hành.
+
 ## Why
 
 C2 đã tách phiên bản/lần giao nhưng chưa tính node hoàn thành từ dữ kiện học. Người dùng đã chốt D01/D02/D04/D05/D11 ngày 29/10/2026, cho phép triển khai phần C3 còn lại trong `task_nguoi_c.md`.

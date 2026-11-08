@@ -74,7 +74,7 @@ The notification Compose service is named `notification-service`; its existing r
 | `profile-db` | `memap-postgres`, `pgvector/pgvector:pg17` | `127.0.0.1:5433` -> 5432 | PostgreSQL database `profile-db` |
 | `redis` | `redis:6.0` | 6382 -> 6379 | Cache, streams, Pub/Sub |
 | `rabbitmq` | `rabbitmq:4.1.6-management-alpine` | 5672; management 15672 | AMQP messages |
-| `minio` | `minio/minio:latest` | 9000; console 9001 | Object storage |
+| `minio` | `pgsty/silo:RELEASE.2026-10-26T00-00-00Z` | 9000; console 9001 | S3-compatible object storage |
 | `keycloak` (dev override) | `quay.io/keycloak/keycloak:26.8.0` | `127.0.0.1:8080` -> 8080 | Realm and identities in its separate named volume |
 
 The MongoDB names above are configured application databases, all inside **one** MongoDB container. MongoDB materializes a database when collections/data are created; an empty configured database may not appear in `show dbs`. MongoDB also has system databases such as `admin`, `config`, and `local`.
@@ -133,14 +133,14 @@ Review the root `.env`, `.env.minio`, and each service's `.env` before starting:
 - Per-service `.env` files supply service settings, API keys, and integration credentials. Compose `environment` values override the same keys from `env_file`.
 - Container database/object-store hosts are `mongodb:27017`, `memap-postgres:5432`, and `minio:9000`. Host-run services use `localhost:27017`, `localhost:5433`, and `localhost:9000` respectively.
 - AI integrations require the configured OpenAI/Tavily keys; payment and email integrations require their own credentials.
-- MinIO currently has `pull_policy: never`; the `minio/minio:latest` image must already exist locally before starting it.
+- Object storage uses the pinned PGSTY Silo image, a maintained MinIO-compatible fork. Compose downloads it when it is not already available locally.
 
 ### First start with empty volumes
 
 Run from the StudyMap root. Start the databases first:
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait mongodb profile-db
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongodb profile-db
 ```
 
 MongoDB starts with `--replSet rs0`, but Compose does not initialize the replica set. On a **new, uninitialized** MongoDB volume, run this once:
@@ -150,7 +150,13 @@ docker compose exec -T mongodb mongosh --quiet --eval 'rs.initiate({_id:"rs0",me
 docker compose exec -T mongodb mongosh --quiet --eval 'db.hello().isWritablePrimary'
 ```
 
-Wait until the second command returns `true` before starting applications. Existing initialized volumes do not need another `rs.initiate()`.
+Wait until the second command returns `true`, then wait for MongoDB's writable-primary health check before starting applications:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait mongodb
+```
+
+Application containers that depend on MongoDB now wait for a writable primary instead of starting when MongoDB only answers `ping`. Existing initialized volumes do not need another `rs.initiate()`.
 
 Prepare the AI schema and PostgreSQL extensions before starting AI (the following command can also be rerun):
 
