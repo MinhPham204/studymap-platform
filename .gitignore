@@ -130,3 +130,6 @@ upload/
 # Báo cáo nghiệm thu riêng: nội dung chung nằm trong ACCEPTANCE.md
 /ACCEPTANCE_C[1-6].md
 /ACCEPTANCE_C3_GUARD.md
+
+# Local task notes
+/task_nguoi_c.md
