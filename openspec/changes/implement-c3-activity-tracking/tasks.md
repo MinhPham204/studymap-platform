@@ -1,5 +1,7 @@
 # Tasks
 
+> **Đối chiếu 07/11/2026:** checkbox 2.1/3.2 phản ánh triển khai trên nhánh C3 cũ. D05/A5 mới thay điều kiện tài liệu bằng reader `reachedEndAt` + xác nhận hoặc `SELF_CONFIRMED` cho DOCX/link ngoài, thêm session/vị trí đọc, và giới hạn video gate vào nguồn HTML5 đo được. Không dùng các checkbox này để xác nhận mã đã tích hợp vào `TuanKit`; xem `a5-activity-tracking-video-quiz-gate` và task 4.1 nghiệm thu còn mở.
+
 Owner C/C3, F01/F03/F06; reviewer B và A/B cho hợp đồng dùng chung (được coi đã review theo người dùng). Repo `roadmap-service`, `memap-frontend`, repo tổng. Đầu vào: C2 và D01/D02/D04/D05/D11 đã chốt ngày 29/10/2026.
 
 ## 1. Hợp đồng và yêu cầu học

@@ -1,5 +1,7 @@
 # Design
 
+> **Đối chiếu 07/11/2026:** Phần evidence tài liệu/video của change này phản ánh mã C3 trên `origin/vutran`, chưa hiện diện trong checkout `TuanKit`. D05 đã được chủ dự án chốt lại tại `docs/implementation-plan/DECISIONS.md`: PDF/reader cần `reachedEndAt` và thao tác xác nhận; DOCX/link ngoài tự xác nhận với loại bằng chứng riêng; học nhiều session và khôi phục vị trí. D04 cũng chỉ cho nguồn HTML5 đo được làm Video Gate, không dùng YouTube/iframe. Change `a5-activity-tracking-video-quiz-gate` chịu trách nhiệm tích hợp hợp đồng mới với Published hiện hành. Các mô tả 30 giây/YouTube/version-bound bên dưới là bối cảnh thiết kế C3 cũ, không còn là tiêu chí nghiệm thu A5.
+
 ## Context
 
 Xem proposal và hợp đồng C2 trong `docs/roadmap-service/API.md`. C2 có snapshot typed và LearningScope, engine quiz/flashcard/assignment, lịch và enrollment checks. Chưa có resource state hoặc heartbeat theo scope. C3 dùng D01/D02/D04/D05/D11 do người dùng chốt trong phiên 29/10/2026; mô tả phase cũ về assignment chờ chấm không hoàn thành đã bị quyết định mới thay thế.

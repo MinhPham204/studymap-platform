@@ -55,10 +55,6 @@
 !**/.yarn/sdks
 !**/.yarn/versions
 
-### Environment files ###
-**/.env
-**/.env.*
-!**/.env.example
 
 ### Logs ###
 **/logs/

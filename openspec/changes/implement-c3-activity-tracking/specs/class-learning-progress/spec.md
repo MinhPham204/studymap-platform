@@ -25,11 +25,19 @@ The system SHALL reject quiz submission when a question flagged as requiring an 
 - **THEN** submission is rejected without saving a score or submitted time
 
 ### Requirement: Document learning evidence
-The system SHALL store opening separately from completion. A learner SHALL explicitly confirm completion only after at least 30 seconds of valid reading interaction for the scoped document.
+The system SHALL store first opening separately from first completion. For PDF or in-app reader content, a learner SHALL explicitly confirm completion only after a valid reader session records `reachedEndAt`; reaching the end alone SHALL NOT complete it. DOCX downloads and external links SHALL permit manual confirmation marked `SELF_CONFIRMED`, distinct from reader evidence. A5 owns this updated contract.
 
-#### Scenario: Open is insufficient
-- **WHEN** a learner opens a document and immediately calls its completion API
-- **THEN** the request is rejected and no completed evidence is recorded
+#### Scenario: Open or scroll alone is insufficient
+- **WHEN** a learner opens PDF or reaches its end without explicitly confirming
+- **THEN** no completed evidence is recorded
+
+#### Scenario: Reader completion
+- **WHEN** a valid reader session records the end and the learner confirms
+- **THEN** the first `completedAt` is saved with `READER_VERIFIED`
+
+#### Scenario: Untracked document
+- **WHEN** a learner opens a DOCX download or external link and confirms completion
+- **THEN** the first `completedAt` is saved with `SELF_CONFIRMED`, without fabricated `reachedEndAt`
 
 ### Requirement: Video coverage and quiz gate
 The system SHALL measure the union of actually played intervals and SHALL NOT credit seeks or repeated coverage twice. At least two thirds of the video SHALL be covered before its activity passes or a related quiz can start.
