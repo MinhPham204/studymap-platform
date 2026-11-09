@@ -1,0 +1,9 @@
+{
+  "before": "d60e7af2b92a691121a2795c980a699a8d5ec6fcb1a9b35524a5b06979f53774",
+  "exitCode": 1,
+  "tests": 2,
+  "failures": 2,
+  "errors": 0,
+  "after": "d60e7af2b92a691121a2795c980a699a8d5ec6fcb1a9b35524a5b06979f53774",
+  "restoredExactBytes": true
+}

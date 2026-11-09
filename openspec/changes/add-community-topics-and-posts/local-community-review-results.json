@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-07T08:58:45.628Z",
+  "checks": [
+    {
+      "label": "Create counter verification post",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics/6aeedd31611368f4bf7c2daa/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create reply 1",
+      "method": "POST",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create reply 2",
+      "method": "POST",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create reply 3",
+      "method": "POST",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Delete one of three replies",
+      "method": "DELETE",
+      "path": "/learning/api/v1/community/replies/6aeee846920bdae7bb9b9263",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Read count after delete",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Read after three replies and one deletion",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit title without source field",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Read after title edit",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeee846920bdae7bb9b9262",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit private source omitted",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit private source null",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit private source same private",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Read teacher fixture roadmaps",
+      "method": "GET",
+      "path": "/api/roadmap/my-roadmap?page=1&size=100",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Different private source rejected",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 400,
+      "code": 1001,
+      "pass": true
+    },
+    {
+      "label": "Explicit empty source removes",
+      "method": "PUT",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    }
+  ],
+  "records": [
+    {
+      "collection": "CommunityPost",
+      "id": "6aeee846920bdae7bb9b9262"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aeee846920bdae7bb9b9263"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aeee846920bdae7bb9b9264"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aeee846920bdae7bb9b9265"
+    }
+  ],
+  "mongo": [
+    {
+      "stage": "after delete",
+      "postId": "6aeee846920bdae7bb9b9262",
+      "reply_count": 2,
+      "replies": 2
+    },
+    {
+      "stage": "after title edit",
+      "postId": "6aeee846920bdae7bb9b9262",
+      "reply_count": 2,
+      "replies": 2
+    }
+  ],
+  "pass": true,
+  "modifiedExistingTestPost": "6aeedd69611368f4bf7c2dad"
+}

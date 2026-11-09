@@ -1,0 +1,154 @@
+[
+  {
+    "width": 1440,
+    "documentWidth": 1443,
+    "rootWidth": 1200,
+    "rootScroll": 1200,
+    "login": false
+  },
+  {
+    "width": 768,
+    "documentWidth": 753,
+    "rootWidth": 753,
+    "rootScroll": 753,
+    "login": false
+  },
+  {
+    "width": 375,
+    "documentWidth": 360,
+    "rootWidth": 360,
+    "rootScroll": 360,
+    "login": false
+  },
+  {
+    "kind": "popover",
+    "width": 1440,
+    "panel": {
+      "left": 705,
+      "right": 1425
+    },
+    "popover": {
+      "left": 1017,
+      "right": 1417,
+      "bottom": 627.0625
+    },
+    "inside": true,
+    "popoverClient": 398,
+    "popoverScroll": 398,
+    "toolbar": [
+      {
+        "text": "Comments",
+        "y": 67.125
+      },
+      {
+        "text": "Quizzes",
+        "y": 67.125
+      },
+      {
+        "text": "Create Quiz",
+        "y": 67.125
+      },
+      {
+        "text": "Chat AI",
+        "y": 67.125
+      },
+      {
+        "text": " Saved",
+        "y": 66.703125
+      }
+    ]
+  },
+  {
+    "kind": "popover",
+    "width": 768,
+    "panel": {
+      "left": 46.453125,
+      "right": 753
+    },
+    "popover": {
+      "left": 345,
+      "right": 745,
+      "bottom": 665.25
+    },
+    "inside": true,
+    "popoverClient": 398,
+    "popoverScroll": 398,
+    "toolbar": [
+      {
+        "text": "Comments",
+        "y": 66.5
+      },
+      {
+        "text": "Quizzes",
+        "y": 66.5
+      },
+      {
+        "text": "Create Quiz",
+        "y": 66.5
+      },
+      {
+        "text": "Chat AI",
+        "y": 104.03125
+      },
+      {
+        "text": " Saved",
+        "y": 103.578125
+      }
+    ]
+  },
+  {
+    "kind": "popover",
+    "width": 375,
+    "panel": {
+      "left": 15,
+      "right": 360
+    },
+    "popover": {
+      "left": 23,
+      "right": 352,
+      "bottom": 837.375
+    },
+    "inside": true,
+    "popoverClient": 327,
+    "popoverScroll": 327,
+    "toolbar": [
+      {
+        "text": "Comments",
+        "y": 115.796875
+      },
+      {
+        "text": "Quizzes",
+        "y": 152.875
+      },
+      {
+        "text": "Create Quiz",
+        "y": 189.953125
+      },
+      {
+        "text": "Chat AI",
+        "y": 227.484375
+      },
+      {
+        "text": " Saved",
+        "y": 227.03125
+      }
+    ]
+  },
+  {
+    "kind": "comments outside click",
+    "savedPopoverClosed": true
+  },
+  {
+    "kind": "Escape",
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "kind": "draft reopened",
+    "kept": true
+  },
+  {
+    "kind": "quizzes outside click",
+    "savedPopoverClosed": true
+  }
+]

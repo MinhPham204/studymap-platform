@@ -1,0 +1,126 @@
+[
+  {
+    "width": 1440,
+    "documentWidth": 1443,
+    "community": {
+      "left": 92.5,
+      "right": 1332.5,
+      "top": 280,
+      "bottom": 3034.90625,
+      "width": 1240,
+      "height": 2754.90625
+    },
+    "communityWidth": 1240,
+    "columns": "778.656px 389.344px",
+    "toolbar": {
+      "width": 1192,
+      "scrollWidth": 1192
+    },
+    "newPost": {
+      "x": 1096.953125,
+      "y": 305.1875,
+      "width": 100.0625,
+      "height": 42,
+      "top": 305.1875,
+      "right": 1197.015625,
+      "bottom": 347.1875,
+      "left": 1096.953125
+    },
+    "guidelines": {
+      "left": 919.15625,
+      "right": 1308.5,
+      "top": 902.21875,
+      "bottom": 1083.28125,
+      "width": 389.34375,
+      "height": 181.0625
+    },
+    "secondaryColors": [
+      "rgb(71, 85, 105)"
+    ],
+    "themeButtons": [],
+    "overflowOutsideCommunity": [
+      {
+        "tag": "IMG",
+        "classes": "cursor-pointer rounded-full w-[38px] h-[38px]",
+        "right": 1442.609375
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "documentWidth": 360,
+    "community": {
+      "left": 0,
+      "right": 360,
+      "top": 307.59375,
+      "bottom": 5354.90625,
+      "width": 360,
+      "height": 5047.3125
+    },
+    "communityWidth": 360,
+    "columns": "328px",
+    "toolbar": {
+      "width": 328,
+      "scrollWidth": 1577
+    },
+    "newPost": {
+      "x": 1381,
+      "y": 327.78125,
+      "width": 100.0625,
+      "height": 42,
+      "top": 327.78125,
+      "right": 1481.0625,
+      "bottom": 369.78125,
+      "left": 1381
+    },
+    "guidelines": {
+      "left": 16,
+      "right": 344,
+      "top": 5141.84375,
+      "bottom": 5322.90625,
+      "width": 328,
+      "height": 181.0625
+    },
+    "secondaryColors": [
+      "rgb(71, 85, 105)"
+    ],
+    "themeButtons": [],
+    "overflowOutsideCommunity": []
+  },
+  {
+    "supplementOnly": true,
+    "method": "temporary DOM .dark; no app theme toggle",
+    "width": 1440,
+    "communityWidth": 1240,
+    "communityClientWidth": 1240,
+    "foregroundMuted": "rgb(126, 203, 255)",
+    "surface": "rgb(19, 45, 71)"
+  },
+  {
+    "supplementOnly": true,
+    "method": "temporary DOM .dark; no app theme toggle",
+    "width": 375,
+    "communityWidth": 360,
+    "communityClientWidth": 360,
+    "foregroundMuted": "rgb(126, 203, 255)",
+    "surface": "rgb(19, 45, 71)"
+  },
+  {
+    "interaction": "Next real API",
+    "current": "2",
+    "summary": "Showing 21–25 of 25 discussions"
+  },
+  {
+    "interaction": "topic filter resets to first page",
+    "summary": "Showing 1–1 of 1 discussions",
+    "selected": "Trở thành Backend Engineer"
+  },
+  {
+    "interaction": "mobile toolbar keyboard Tab after New post",
+    "focus": "community-forum-test- layout check: tối ưu hóa truy vấn SQL với PostgreSQL và partition table cho hệ thống lớn",
+    "focusVisible": true,
+    "documentWidth": 360,
+    "viewport": 375,
+    "toolbarScroll": 0
+  }
+]

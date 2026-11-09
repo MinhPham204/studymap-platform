@@ -1,0 +1,184 @@
+{
+  "date": "2026-11-07T08:11:28.816Z",
+  "checks": [
+    {
+      "label": "No token POST rejected",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "label": "Teacher creates topic",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Student cannot create topic",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 403,
+      "expected": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Student question without roadmap",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics/6aeedd31611368f4bf7c2daa/posts",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Teacher replies",
+      "method": "POST",
+      "path": "/learning/api/v1/community/posts/6aeedd31611368f4bf7c2dab/replies",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reply count reflects teacher reply",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeedd31611368f4bf7c2dab",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Teacher cannot delete student post",
+      "method": "DELETE",
+      "path": "/learning/api/v1/community/posts/6aeedd31611368f4bf7c2dab",
+      "status": 403,
+      "expected": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Read existing roadmap categories",
+      "method": "GET",
+      "path": "/api/roadmap-category",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create dedicated private test roadmap",
+      "method": "POST",
+      "path": "/api/roadmap",
+      "status": 402,
+      "expected": 200,
+      "code": 1025,
+      "pass": false
+    },
+    {
+      "label": "Read local teacher test roadmaps",
+      "method": "GET",
+      "path": "/api/roadmap/my-roadmap?page=1&size=100",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Private roadmap source rejected",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics/6aeedd31611368f4bf7c2daa/posts",
+      "status": 400,
+      "expected": 400,
+      "code": 1001,
+      "pass": true
+    },
+    {
+      "label": "Temporarily make local draft fixture public",
+      "method": "PATCH",
+      "path": "/api/roadmap/local-accounts-v1-d32b463f-teacher-draft/scope?scope=PUBLIC",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Attach public roadmap",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics/6aeedd31611368f4bf7c2daa/posts",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Restore local fixture private scope",
+      "method": "PATCH",
+      "path": "/api/roadmap/local-accounts-v1-d32b463f-teacher-draft/scope?scope=GROUP",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Read source after becoming private",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeedd69611368f4bf7c2dad",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    }
+  ],
+  "records": [
+    {
+      "collection": "CommunityTopic",
+      "id": "6aeedd31611368f4bf7c2daa"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aeedd31611368f4bf7c2dab"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aeedd31611368f4bf7c2dac"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aeedd69611368f4bf7c2dad"
+    }
+  ],
+  "pass": true,
+  "sourceFixture": {
+    "id": "local-accounts-v1-d32b463f-teacher-draft",
+    "originalScope": "GROUP",
+    "created": false
+  },
+  "publicPreview": {
+    "status": "AVAILABLE",
+    "fields": [
+      "roadmapId",
+      "status",
+      "name",
+      "description"
+    ]
+  },
+  "privatePreview": {
+    "status": "UNAVAILABLE",
+    "fields": [
+      "roadmapId",
+      "status"
+    ]
+  },
+  "frontend": {
+    "url": "http://127.0.0.1:5173/community",
+    "status": 200,
+    "browserE2E": false
+  }
+}
