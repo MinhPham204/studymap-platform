@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-07T08:10:50.520Z",
+  "checks": [
+    {
+      "label": "No token POST rejected",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "label": "Teacher creates topic",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Student cannot create topic",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics",
+      "status": 403,
+      "expected": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Student question without roadmap",
+      "method": "POST",
+      "path": "/learning/api/v1/community/topics/6aeedd0b611368f4bf7c2da7/posts",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Teacher replies",
+      "method": "POST",
+      "path": "/learning/api/v1/community/posts/6aeedd0b611368f4bf7c2da8/replies",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reply count reflects teacher reply",
+      "method": "GET",
+      "path": "/learning/api/v1/community/posts/6aeedd0b611368f4bf7c2da8",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Teacher cannot delete student post",
+      "method": "DELETE",
+      "path": "/learning/api/v1/community/posts/6aeedd0b611368f4bf7c2da8",
+      "status": 403,
+      "expected": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Create dedicated private test roadmap",
+      "method": "POST",
+      "path": "/api/roadmap",
+      "status": 400,
+      "expected": 200,
+      "code": 1010,
+      "pass": false
+    }
+  ],
+  "records": [
+    {
+      "collection": "CommunityTopic",
+      "id": "6aeedd0b611368f4bf7c2da7"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aeedd0b611368f4bf7c2da8"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aeedd0b611368f4bf7c2da9"
+    }
+  ],
+  "pass": false,
+  "failure": "Create dedicated private test roadmap: expected 200, got 400, code 1010"
+}

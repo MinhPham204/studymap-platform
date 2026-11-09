@@ -1,0 +1,27 @@
+{
+  "prefix": "ml-ui-test-1794133480940",
+  "roadmapId": "local-accounts-v1-d32b463f-course-1",
+  "nodeId": "local-accounts-v1-d32b463f-course-1-node-4",
+  "itemIds": [
+    "82cc52e1ee50bbe2ae65a68335f2359270f492a878aac221322ef1af5de70876"
+  ],
+  "created": true,
+  "deleted": true,
+  "reload": {
+    "note": "ml-ui-test-1794133480940 Private UI check",
+    "flags": [
+      "true",
+      "true"
+    ]
+  },
+  "deletedVia": "My Learning > Delete saved item > Delete",
+  "uiChecks": {
+    "reload": true,
+    "filters": true,
+    "search": true,
+    "clearFilters": true,
+    "editNote": true,
+    "cancelDelete": true,
+    "delete": true
+  }
+}
