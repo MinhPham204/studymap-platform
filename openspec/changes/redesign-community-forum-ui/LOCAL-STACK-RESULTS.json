@@ -1,0 +1,1209 @@
+{
+  "prefix": "community-forum-test-1794082313920",
+  "date": "2026-11-07T20:11:53.920Z",
+  "checks": [
+    {
+      "label": "No-token GET 401",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "No-token POST 401",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "Student topic 403",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics",
+      "status": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Create topic A",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create topic B",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create A",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create B",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create C",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d3/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Teacher cannot edit student post",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4",
+      "status": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Teacher cannot delete student post",
+      "method": "DELETE",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4",
+      "status": 403,
+      "code": 1009,
+      "pass": true
+    },
+    {
+      "label": "Create reply 0",
+      "method": "POST",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create reply 1",
+      "method": "POST",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create reply 2",
+      "method": "POST",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4/replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Delete one reply",
+      "method": "DELETE",
+      "url": "/learning/api/v1/community/replies/6aef860ab86c160ec8aea0d7",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Real Mongo reply_count two",
+      "pass": true
+    },
+    {
+      "label": "Edit title preserves count",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d4",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Real Mongo count remains two after edit",
+      "pass": true
+    },
+    {
+      "label": "Feed replies sort",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&sort=replies",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reply sort uses real count",
+      "pass": true
+    },
+    {
+      "label": "Recent feed",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Recent sort descending",
+      "pass": true
+    },
+    {
+      "label": "Filter question",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&type=QUESTION",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Type filter count",
+      "pass": true
+    },
+    {
+      "label": "All topics feed",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "All includes both topics",
+      "pass": true
+    },
+    {
+      "label": "Clamp size",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&size=500",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Size clamp50",
+      "pass": true
+    },
+    {
+      "label": "recent page1",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&sort=recent&size=1&page=1",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "recent page2",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&sort=recent&size=1&page=2",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "recent pages stable",
+      "pass": true
+    },
+    {
+      "label": "replies page1",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&sort=replies&size=1&page=1",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "replies page2",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2&sort=replies&size=1&page=2",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "replies pages stable",
+      "pass": true
+    },
+    {
+      "label": "Missing topic404",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=community-forum-test-1794082313920-missing",
+      "status": 404,
+      "code": 1016,
+      "pass": true
+    },
+    {
+      "label": "Create xss-0",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 0",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef860cb86c160ec8aea0da",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 0",
+      "pass": true
+    },
+    {
+      "label": "Create xss-1",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 1",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef860eb86c160ec8aea0db",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 1",
+      "pass": true
+    },
+    {
+      "label": "Create xss-2",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 2",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef860fb86c160ec8aea0dc",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 2",
+      "pass": true
+    },
+    {
+      "label": "Create xss-3",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 3",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8610b86c160ec8aea0dd",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 3",
+      "pass": true
+    },
+    {
+      "label": "Create xss-4",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 4",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8611b86c160ec8aea0de",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 4",
+      "pass": true
+    },
+    {
+      "label": "Create xss-5",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 5",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8612b86c160ec8aea0df",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 5",
+      "pass": true
+    },
+    {
+      "label": "Create xss-6",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 6",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8613b86c160ec8aea0e0",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 6",
+      "pass": true
+    },
+    {
+      "label": "Create xss-7",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 7",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8614b86c160ec8aea0e1",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 7",
+      "pass": true
+    },
+    {
+      "label": "Create xss-8",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Edit XSS 8",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8615b86c160ec8aea0e2",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo sanitized payload 8",
+      "pass": true
+    },
+    {
+      "label": "Create plain",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d3/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "PLAIN preserved response",
+      "pass": true
+    },
+    {
+      "label": "PLAIN preserved Mongo",
+      "pass": true
+    },
+    {
+      "label": "Reject depth",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d2/posts",
+      "status": 400,
+      "code": 1002,
+      "pass": true
+    },
+    {
+      "label": "Upload png",
+      "pass": true
+    },
+    {
+      "label": "ObjectId png",
+      "pass": true
+    },
+    {
+      "label": "Public access png",
+      "pass": true
+    },
+    {
+      "label": "Image bytes png",
+      "pass": true
+    },
+    {
+      "label": "Upload jpg",
+      "pass": true
+    },
+    {
+      "label": "ObjectId jpg",
+      "pass": true
+    },
+    {
+      "label": "Public access jpg",
+      "pass": true
+    },
+    {
+      "label": "Image bytes jpg",
+      "pass": true
+    },
+    {
+      "label": "Upload webp",
+      "pass": true
+    },
+    {
+      "label": "ObjectId webp",
+      "pass": true
+    },
+    {
+      "label": "Public access webp",
+      "pass": true
+    },
+    {
+      "label": "Image bytes webp",
+      "pass": true
+    },
+    {
+      "label": "Create images",
+      "method": "POST",
+      "url": "/learning/api/v1/community/topics/6aef860ab86c160ec8aea0d3/posts",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Image post edit roundtrip",
+      "method": "PUT",
+      "url": "/learning/api/v1/community/posts/6aef8617b86c160ec8aea0e4",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Mongo relative image roundtrip",
+      "pass": true
+    },
+    {
+      "label": "Four real indexes",
+      "pass": true
+    },
+    {
+      "label": "Delete post",
+      "method": "DELETE",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d5",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Deleted read404",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts/6aef860ab86c160ec8aea0d5",
+      "status": 404,
+      "code": 1016,
+      "pass": true
+    },
+    {
+      "label": "Feed omits deleted",
+      "method": "GET",
+      "url": "/learning/api/v1/community/posts?topicId=6aef860ab86c160ec8aea0d2",
+      "status": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Deleted absent",
+      "pass": true
+    },
+    {
+      "label": "Read dedicated local source fixture",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Whitelisted test source is private",
+      "pass": true
+    },
+    {
+      "label": "Reject private source",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "label": "Expose only dedicated fixture temporarily",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Attach public source",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Public source preview",
+      "pass": true
+    },
+    {
+      "label": "Restore dedicated fixture private",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Read source now private",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Private source no metadata",
+      "pass": true
+    },
+    {
+      "label": "Create tie fixture topic",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Create tie post",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Create tie post",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Only own tie fixtures adjusted",
+      "pass": true
+    },
+    {
+      "label": "Tie recent page1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Tie recent page2",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "recent tie ID order and stable pages",
+      "pass": true
+    },
+    {
+      "label": "Tie replies page1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Tie replies page2",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "replies tie ID order and stable pages",
+      "pass": true
+    },
+    {
+      "label": "Only own topic deletion fixture adjusted",
+      "pass": true
+    },
+    {
+      "label": "Deleted topic404",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "label": "Five images accepted",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Five image tags in Mongo",
+      "pass": true
+    },
+    {
+      "label": "Six images rejected",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "label": "Create source filter probe",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 0",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 0",
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 1",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 1",
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 2",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 2",
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 3",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 3",
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 4",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 4",
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL 5",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Invalid image URL removed in Mongo 5",
+      "pass": true
+    },
+    {
+      "label": "Plain reply with markup",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Reload plain reply",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "Reply remains literal text",
+      "pass": true
+    }
+  ],
+  "records": [
+    {
+      "collection": "CommunityTopic",
+      "id": "6aef860ab86c160ec8aea0d2"
+    },
+    {
+      "collection": "CommunityTopic",
+      "id": "6aef860ab86c160ec8aea0d3"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860ab86c160ec8aea0d4"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860ab86c160ec8aea0d5"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860ab86c160ec8aea0d6"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aef860ab86c160ec8aea0d7"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aef860ab86c160ec8aea0d8"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aef860ab86c160ec8aea0d9"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860cb86c160ec8aea0da"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860eb86c160ec8aea0db"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef860fb86c160ec8aea0dc"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8610b86c160ec8aea0dd"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8611b86c160ec8aea0de"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8612b86c160ec8aea0df"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8613b86c160ec8aea0e0"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8614b86c160ec8aea0e1"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8615b86c160ec8aea0e2"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8615b86c160ec8aea0e3"
+    },
+    {
+      "collection": "file_metadata",
+      "id": "6aef861702b495ed44bf824c"
+    },
+    {
+      "collection": "file_metadata",
+      "id": "6aef861702b495ed44bf824d"
+    },
+    {
+      "collection": "file_metadata",
+      "id": "6aef861702b495ed44bf824e"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8617b86c160ec8aea0e4"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef86a8b86c160ec8aea0e5"
+    },
+    {
+      "collection": "CommunityTopic",
+      "id": "6aef86a8b86c160ec8aea0e6"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef86a8b86c160ec8aea0e7"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef86a8b86c160ec8aea0e8"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8780b86c160ec8aea0e9"
+    },
+    {
+      "collection": "CommunityPost",
+      "id": "6aef8781b86c160ec8aea0ea"
+    },
+    {
+      "collection": "CommunityReply",
+      "id": "6aef8785b86c160ec8aea0eb"
+    }
+  ],
+  "mongo": [
+    {
+      "stage": "after delete",
+      "post": {
+        "_id": "6aef860ab86c160ec8aea0d4",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "QUESTION",
+        "title": "community-forum-test-1794082313920-A",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 2,
+        "created_at": "2026-11-07T20:11:54.595Z",
+        "updated_at": "2026-11-07T20:11:54.595Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost"
+      }
+    },
+    {
+      "stage": "after edit",
+      "post": {
+        "_id": "6aef860ab86c160ec8aea0d4",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "QUESTION",
+        "title": "community-forum-test-1794082313920-edited",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 2,
+        "created_at": "2026-11-07T20:11:54.595Z",
+        "updated_at": "2026-11-07T20:11:55.598Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-0",
+      "post": {
+        "_id": "6aef860cb86c160ec8aea0da",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-0",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:11:56.926Z",
+        "updated_at": "2026-11-07T20:11:56.970Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-1",
+      "post": {
+        "_id": "6aef860eb86c160ec8aea0db",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-1",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:11:58.235Z",
+        "updated_at": "2026-11-07T20:11:58.270Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-2",
+      "post": {
+        "_id": "6aef860fb86c160ec8aea0dc",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-2",
+        "body": "<p>Safe</p>x",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:11:59.273Z",
+        "updated_at": "2026-11-07T20:11:59.302Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-3",
+      "post": {
+        "_id": "6aef8610b86c160ec8aea0dd",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-3",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:00.135Z",
+        "updated_at": "2026-11-07T20:12:00.164Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-4",
+      "post": {
+        "_id": "6aef8611b86c160ec8aea0de",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-4",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:01.257Z",
+        "updated_at": "2026-11-07T20:12:01.290Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-5",
+      "post": {
+        "_id": "6aef8612b86c160ec8aea0df",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-5",
+        "body": "<p>Safe</p><p>x</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:02.279Z",
+        "updated_at": "2026-11-07T20:12:02.313Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-6",
+      "post": {
+        "_id": "6aef8613b86c160ec8aea0e0",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-6",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:03.196Z",
+        "updated_at": "2026-11-07T20:12:03.225Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-7",
+      "post": {
+        "_id": "6aef8614b86c160ec8aea0e1",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-7",
+        "body": "<p>Safe</p>x",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:04.120Z",
+        "updated_at": "2026-11-07T20:12:04.181Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "sanitize-8",
+      "post": {
+        "_id": "6aef8615b86c160ec8aea0e2",
+        "topic_id": "6aef860ab86c160ec8aea0d2",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-xss-edit-8",
+        "body": "<p>Safe</p>",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:05.047Z",
+        "updated_at": "2026-11-07T20:12:05.076Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    },
+    {
+      "stage": "plain",
+      "post": {
+        "_id": "6aef8615b86c160ec8aea0e3",
+        "topic_id": "6aef860ab86c160ec8aea0d3",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-plain",
+        "body": "<strong>Literal</strong><script>literal</script>",
+        "body_format": "PLAIN",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:05.934Z",
+        "updated_at": "2026-11-07T20:12:05.934Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost"
+      }
+    },
+    {
+      "stage": "images",
+      "post": {
+        "_id": "6aef8617b86c160ec8aea0e4",
+        "topic_id": "6aef860ab86c160ec8aea0d3",
+        "author_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "author_name": "STUDENT 01",
+        "post_type": "POST",
+        "title": "community-forum-test-1794082313920-images-edited",
+        "body": "<p>Images</p><img src=\"/storage/file/6aef861702b495ed44bf824c/access\"><img src=\"/storage/file/6aef861702b495ed44bf824d/access\"><img src=\"/storage/file/6aef861702b495ed44bf824e/access\">",
+        "body_format": "HTML",
+        "reply_count": 0,
+        "created_at": "2026-11-07T20:12:07.483Z",
+        "updated_at": "2026-11-07T20:12:07.513Z",
+        "deleted": false,
+        "_class": "com.techmap.learning.community.CommunityPost",
+        "source_roadmap_id": null
+      }
+    }
+  ],
+  "notRun": [
+    "7.4 browser E2E: NOT RUN"
+  ],
+  "pass": true,
+  "indexes": [
+    {
+      "name": "_id_",
+      "key": {
+        "_id": 1
+      }
+    },
+    {
+      "name": "idx_community_post_topic",
+      "key": {
+        "topic_id": 1,
+        "deleted": 1,
+        "created_at": -1
+      }
+    },
+    {
+      "name": "idx_community_feed_recent",
+      "key": {
+        "deleted": 1,
+        "created_at": -1,
+        "_id": -1
+      }
+    },
+    {
+      "name": "idx_community_feed_replies",
+      "key": {
+        "deleted": 1,
+        "reply_count": -1,
+        "created_at": -1,
+        "_id": -1
+      }
+    },
+    {
+      "name": "idx_community_topic_recent",
+      "key": {
+        "topic_id": 1,
+        "deleted": 1,
+        "created_at": -1,
+        "_id": -1
+      }
+    },
+    {
+      "name": "idx_community_topic_replies",
+      "key": {
+        "topic_id": 1,
+        "deleted": 1,
+        "reply_count": -1,
+        "created_at": -1,
+        "_id": -1
+      }
+    }
+  ],
+  "existingSourceFixture": {
+    "id": "local-accounts-v1-d32b463f-teacher-draft",
+    "originalScope": "GROUP",
+    "restored": true
+  },
+  "fixtureAdjustments": {
+    "postIds": [
+      "6aef86a8b86c160ec8aea0e7",
+      "6aef86a8b86c160ec8aea0e8"
+    ],
+    "createdAt": "2026-11-08T00:00:00Z"
+  },
+  "explain": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "topic_id": 1,
+        "deleted": 1,
+        "reply_count": -1,
+        "created_at": -1,
+        "_id": -1
+      },
+      "indexName": "idx_community_topic_replies",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+        "topic_id": [],
+        "deleted": [],
+        "reply_count": [],
+        "created_at": [],
+        "_id": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+        "topic_id": [
+          "[\"6aef86a8b86c160ec8aea0e6\", \"6aef86a8b86c160ec8aea0e6\"]"
+        ],
+        "deleted": [
+          "[false, false]"
+        ],
+        "reply_count": [
+          "[MaxKey, MinKey]"
+        ],
+        "created_at": [
+          "[MaxKey, MinKey]"
+        ],
+        "_id": [
+          "[MaxKey, MinKey]"
+        ]
+      }
+    }
+  },
+  "deletedTopicFixture": "6aef86a8b86c160ec8aea0e6",
+  "extraPass": true,
+  "limitsPass": true
+}

@@ -1,3 +1,78 @@
+# Local authentication and learning stack override. Run from repository root:
+# docker compose -f docker-compose.yml -f docker-compose.auth.yml up -d --build api-gateway
+# For seeded learning data, also start roadmap-service and hocuspocus-server.
+# Keycloak is provided by the existing memap-keycloak container on host port 8080.
+# MongoDB is managed by docker-compose.yml as memap-mongo.
+services:
+  ai-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: roadmap_ai
+      POSTGRES_USER: roadmap_ai
+      POSTGRES_PASSWORD: roadmap_ai_local
+    volumes:
+      - ai-postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-ai-db.sql:/docker-entrypoint-initdb.d/01-ai.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U roadmap_ai -d roadmap_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - memap-network
+  payment-service:
+    environment:
+      MONGO_URI: mongodb://memap-mongo:27017/payment?directConnection=true
+  roadmap-ai-service:
+    environment:
+      POSTGRES_URL: jdbc:postgresql://ai-db:5432/roadmap_ai
+      POSTGRES_USERNAME: roadmap_ai
+      POSTGRES_PASSWORD: roadmap_ai_local
+      POSTGRES_AI_SCHEMA: ai
+      PGVECTOR_SCHEMA: ai
+      MONGODB_URL: mongodb://memap-mongo:27017/roadmap_ai?directConnection=true
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    depends_on:
+      ai-db:
+        condition: service_healthy
+  profile-db:
+    # Reuse the existing standalone PostgreSQL through Docker Desktop's host address.
+    # The database remains managed by profile-service/docker-compose.db.yml.
+    profiles: [managed-database]
+  profile-service:
+    environment:
+      POSTGRES_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5433/profile_service
+      GATEWAY_URL: http://localhost:8090
+    depends_on: !override
+      redis:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+  api-gateway:
+    depends_on: !override
+      profile-service:
+        condition: service_healthy
+  roadmap-service:
+    environment:
+      GATEWAY_URL: http://localhost:8090
+      PROFILE_GRPC_ADDRESS: static://profile-service:9082
+      MONGODB_URL: mongodb://memap-mongo:27017/roadmap_service?directConnection=true
+    depends_on: !override
+      mongodb:
+        condition: service_healthy
+      profile-service:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      spring-boot-admin-server:
+        condition: service_healthy
+  hocuspocus-server:
+    environment:
+      MONGODB_URL: mongodb://memap-mongo:27017/roadmap_service?directConnection=true
+
+volumes:
+  ai-postgres-data:
 # # Local authentication and learning stack override. Run from repository root:
 # # docker compose -f docker-compose.yml -f docker-compose.auth.yml up -d --build api-gateway
 # # For seeded learning data, also start roadmap-service and hocuspocus-server.

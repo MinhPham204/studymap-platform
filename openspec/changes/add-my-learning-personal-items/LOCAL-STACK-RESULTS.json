@@ -1,0 +1,519 @@
+{
+  "date": "2026-11-07T10:00:51.194Z",
+  "prefix": "ml-test-20261107100051",
+  "checks": [
+    {
+      "label": "Read local Published fixture",
+      "method": "GET",
+      "path": "/api/roadmap/local-accounts-v1-d32b463f-course-1/published",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "No-token list rejected",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "label": "No-token save rejected",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "label": "Student saves bookmark and note",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reload node through Spring repository",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Roadmap owner cannot read student state",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Owner search does not reveal student note",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/items?q=ml-test-20261107100051-student-only",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Owner cannot delete direct student ID",
+      "method": "DELETE",
+      "path": "/learning/api/v1/my-learning/items/4da28cd74cade0c8b1d1500f0762a9a82df2af0bdd492e27e29b9458e852b159",
+      "status": 404,
+      "expected": 404,
+      "code": 1016,
+      "pass": true
+    },
+    {
+      "label": "Body identity cannot modify another user",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Student note unchanged after owner write",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Set needs review independently",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reload review keeps bookmark and note",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create prefixed test class A",
+      "method": "POST",
+      "path": "/api/classes",
+      "status": 201,
+      "expected": 201,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Student joins test class A",
+      "method": "POST",
+      "path": "/api/classes/join",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create test allocation A",
+      "method": "POST",
+      "path": "/api/classes/1462acd4-acf8-4c8d-a409-55a1d67624f9/allocations",
+      "status": 201,
+      "expected": 201,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Save allocation note A",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reload allocation A",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1&allocationId=cae77a5f-53a0-44ea-94cd-a56b5eea66e0",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create prefixed test class B",
+      "method": "POST",
+      "path": "/api/classes",
+      "status": 201,
+      "expected": 201,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Student joins test class B",
+      "method": "POST",
+      "path": "/api/classes/join",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Create test allocation B",
+      "method": "POST",
+      "path": "/api/classes/64ccb9d6-9245-42a3-8b7b-4ec1f821e967/allocations",
+      "status": 201,
+      "expected": 201,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Save allocation note B",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reload allocation B",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1&allocationId=1271c867-ba9b-4cba-9d5c-ae33848639a5",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Bookmark Published resource",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Reload resource bookmark",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/node-state?roadmapId=local-accounts-v1-d32b463f-course-1&nodeId=local-accounts-v1-d32b463f-course-1-node-1",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "Remove final resource mark",
+      "method": "PUT",
+      "path": "/learning/api/v1/my-learning/items",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    },
+    {
+      "label": "No-token delete rejected",
+      "method": "DELETE",
+      "path": "/learning/api/v1/my-learning/items/4da28cd74cade0c8b1d1500f0762a9a82df2af0bdd492e27e29b9458e852b159",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "label": "Literal regex search remains private",
+      "method": "GET",
+      "path": "/learning/api/v1/my-learning/items?q=.*",
+      "status": 200,
+      "expected": 200,
+      "code": 1000,
+      "pass": true
+    }
+  ],
+  "records": [
+    {
+      "collection": "MyLearningItem",
+      "id": "4da28cd74cade0c8b1d1500f0762a9a82df2af0bdd492e27e29b9458e852b159",
+      "payload": {
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "bookmarked": true,
+        "note": "ml-test-20261107100051-student-only"
+      }
+    },
+    {
+      "collection": "MyLearningItem",
+      "id": "e43fe7521803ddf1e80697c00b3ac44e8b812f624769774e6fb6f4de161da0a6",
+      "payload": {
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "note": "ml-test-20261107100051-teacher-only"
+      }
+    },
+    {
+      "collection": "Classroom",
+      "id": "1462acd4-acf8-4c8d-a409-55a1d67624f9",
+      "payload": {
+        "name": "ml-test-20261107100051-A",
+        "description": "Disposable My Learning allocation test"
+      }
+    },
+    {
+      "collection": "ClassRoadmapAllocation",
+      "id": "cae77a5f-53a0-44ea-94cd-a56b5eea66e0",
+      "payload": {
+        "classId": "1462acd4-acf8-4c8d-a409-55a1d67624f9",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1"
+      }
+    },
+    {
+      "collection": "MyLearningItem",
+      "id": "202355a7f88f4c7b37f322173f2653c99c050a04283cf86fd488b317845e6196",
+      "payload": {
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "allocationId": "cae77a5f-53a0-44ea-94cd-a56b5eea66e0",
+        "note": "ml-test-20261107100051-allocation-A"
+      }
+    },
+    {
+      "collection": "Classroom",
+      "id": "64ccb9d6-9245-42a3-8b7b-4ec1f821e967",
+      "payload": {
+        "name": "ml-test-20261107100051-B",
+        "description": "Disposable My Learning allocation test"
+      }
+    },
+    {
+      "collection": "ClassRoadmapAllocation",
+      "id": "1271c867-ba9b-4cba-9d5c-ae33848639a5",
+      "payload": {
+        "classId": "64ccb9d6-9245-42a3-8b7b-4ec1f821e967",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1"
+      }
+    },
+    {
+      "collection": "MyLearningItem",
+      "id": "23bbb322caf25fc5378f84d59428a5d069ab72bde9b5f2a0774354186d49e355",
+      "payload": {
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "allocationId": "1271c867-ba9b-4cba-9d5c-ae33848639a5",
+        "note": "ml-test-20261107100051-allocation-B"
+      }
+    },
+    {
+      "collection": "MyLearningItem",
+      "id": "a6e778a7b6599f3c495abe5ac6ecebc0685a005a6e28c4fbe129b45dffc1f45a",
+      "payload": {
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "resourceUrl": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+        "bookmarked": true
+      },
+      "removedByApi": true
+    }
+  ],
+  "snapshots": {
+    "progressBefore": [
+      {
+        "_id": "6ae4d78e2d8011cb3853b4d5",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "userId": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "trackingStatus": "PENDING",
+        "created_date": "2026-10-30T17:44:46.003Z",
+        "updated_date": "2026-10-30T17:44:46.003Z",
+        "is_deleted": false,
+        "_class": "com.techmap.roadmap.entity.NodeProgressTracking"
+      }
+    ],
+    "progressAfter": [
+      {
+        "_id": "6ae4d78e2d8011cb3853b4d5",
+        "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "userId": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "trackingStatus": "PENDING",
+        "created_date": "2026-10-30T17:44:46.003Z",
+        "updated_date": "2026-10-30T17:44:46.003Z",
+        "is_deleted": false,
+        "_class": "com.techmap.roadmap.entity.NodeProgressTracking"
+      }
+    ],
+    "items": [
+      {
+        "_id": "202355a7f88f4c7b37f322173f2653c99c050a04283cf86fd488b317845e6196",
+        "user_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "allocation_id": "cae77a5f-53a0-44ea-94cd-a56b5eea66e0",
+        "bookmarked": false,
+        "class_id": "1462acd4-acf8-4c8d-a409-55a1d67624f9",
+        "created_at": "2026-11-07T10:00:54.059Z",
+        "needs_review": false,
+        "node_id": "local-accounts-v1-d32b463f-course-1-node-1",
+        "node_label": "01. HTML ngữ nghĩa",
+        "note": "ml-test-20261107100051-allocation-A",
+        "resource_title": null,
+        "resource_url": null,
+        "roadmap_id": "local-accounts-v1-d32b463f-course-1",
+        "roadmap_name": "[DEMO LOCAL] Web căn bản: HTML, CSS và JavaScript",
+        "source_publish_event_id": "legacy-baseline:local-demo-published-v1:local-accounts-v1-d32b463f-course-1",
+        "target_type": "NODE",
+        "updated_at": "2026-11-07T10:00:54.059Z"
+      },
+      {
+        "_id": "23bbb322caf25fc5378f84d59428a5d069ab72bde9b5f2a0774354186d49e355",
+        "user_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "allocation_id": "1271c867-ba9b-4cba-9d5c-ae33848639a5",
+        "bookmarked": false,
+        "class_id": "64ccb9d6-9245-42a3-8b7b-4ec1f821e967",
+        "created_at": "2026-11-07T10:00:54.244Z",
+        "needs_review": false,
+        "node_id": "local-accounts-v1-d32b463f-course-1-node-1",
+        "node_label": "01. HTML ngữ nghĩa",
+        "note": "ml-test-20261107100051-allocation-B",
+        "resource_title": null,
+        "resource_url": null,
+        "roadmap_id": "local-accounts-v1-d32b463f-course-1",
+        "roadmap_name": "[DEMO LOCAL] Web căn bản: HTML, CSS và JavaScript",
+        "source_publish_event_id": "legacy-baseline:local-demo-published-v1:local-accounts-v1-d32b463f-course-1",
+        "target_type": "NODE",
+        "updated_at": "2026-11-07T10:00:54.244Z"
+      },
+      {
+        "_id": "4da28cd74cade0c8b1d1500f0762a9a82df2af0bdd492e27e29b9458e852b159",
+        "user_id": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+        "allocation_id": null,
+        "bookmarked": true,
+        "class_id": null,
+        "created_at": "2026-11-07T10:00:52.880Z",
+        "needs_review": true,
+        "node_id": "local-accounts-v1-d32b463f-course-1-node-1",
+        "node_label": "01. HTML ngữ nghĩa",
+        "note": "ml-test-20261107100051-student-only",
+        "resource_title": null,
+        "resource_url": null,
+        "roadmap_id": "local-accounts-v1-d32b463f-course-1",
+        "roadmap_name": "[DEMO LOCAL] Web căn bản: HTML, CSS và JavaScript",
+        "source_publish_event_id": "legacy-baseline:local-demo-published-v1:local-accounts-v1-d32b463f-course-1",
+        "target_type": "NODE",
+        "updated_at": "2026-11-07T10:00:53.145Z"
+      },
+      {
+        "_id": "e43fe7521803ddf1e80697c00b3ac44e8b812f624769774e6fb6f4de161da0a6",
+        "user_id": "d32b463f-4223-4aa0-9578-05bc3ea811fb",
+        "allocation_id": null,
+        "bookmarked": false,
+        "class_id": null,
+        "created_at": "2026-11-07T10:00:53.082Z",
+        "needs_review": false,
+        "node_id": "local-accounts-v1-d32b463f-course-1-node-1",
+        "node_label": "01. HTML ngữ nghĩa",
+        "note": "ml-test-20261107100051-teacher-only",
+        "resource_title": null,
+        "resource_url": null,
+        "roadmap_id": "local-accounts-v1-d32b463f-course-1",
+        "roadmap_name": "[DEMO LOCAL] Web căn bản: HTML, CSS và JavaScript",
+        "source_publish_event_id": "legacy-baseline:local-demo-published-v1:local-accounts-v1-d32b463f-course-1",
+        "target_type": "NODE",
+        "updated_at": "2026-11-07T10:00:53.082Z"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "_id_",
+        "key": {
+          "_id": 1
+        }
+      },
+      {
+        "name": "idx_my_learning_user_updated",
+        "key": {
+          "user_id": 1,
+          "updated_at": -1
+        }
+      }
+    ],
+    "Classroom": [
+      {
+        "_id": "1462acd4-acf8-4c8d-a409-55a1d67624f9",
+        "name": "ml-test-20261107100051-A",
+        "description": "Disposable My Learning allocation test",
+        "ownerId": "d32b463f-4223-4aa0-9578-05bc3ea811fb",
+        "createdAt": "2026-11-07T10:00:53.901Z",
+        "updatedAt": "2026-11-07T10:00:53.960Z",
+        "students": [
+          {
+            "userId": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+            "displayName": "STUDENT 01",
+            "joinedAt": "2026-11-07T10:00:53.959Z",
+            "enrollmentId": "0765e820-63b0-469d-b40a-7b53f29537ee"
+          }
+        ],
+        "_class": "com.techmap.classes.Classroom"
+      },
+      {
+        "_id": "64ccb9d6-9245-42a3-8b7b-4ec1f821e967",
+        "name": "ml-test-20261107100051-B",
+        "description": "Disposable My Learning allocation test",
+        "ownerId": "d32b463f-4223-4aa0-9578-05bc3ea811fb",
+        "createdAt": "2026-11-07T10:00:54.126Z",
+        "updatedAt": "2026-11-07T10:00:54.156Z",
+        "students": [
+          {
+            "userId": "0e4db88e-311a-4f45-baa5-c88ecd604465",
+            "displayName": "STUDENT 01",
+            "joinedAt": "2026-11-07T10:00:54.155Z",
+            "enrollmentId": "0dad5e71-d0c5-4fe4-9243-976551e431dc"
+          }
+        ],
+        "_class": "com.techmap.classes.Classroom"
+      }
+    ],
+    "ClassRoadmapAllocation": [
+      {
+        "_id": "1271c867-ba9b-4cba-9d5c-ae33848639a5",
+        "classId": "64ccb9d6-9245-42a3-8b7b-4ec1f821e967",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "versionHistory": [],
+        "assignedBy": "d32b463f-4223-4aa0-9578-05bc3ea811fb",
+        "createdAt": "2026-11-07T10:00:54.198Z",
+        "updatedAt": "2026-11-07T10:00:54.198Z",
+        "_class": "com.techmap.classes.ClassRoadmapAllocation"
+      },
+      {
+        "_id": "cae77a5f-53a0-44ea-94cd-a56b5eea66e0",
+        "classId": "1462acd4-acf8-4c8d-a409-55a1d67624f9",
+        "roadmapId": "local-accounts-v1-d32b463f-course-1",
+        "versionHistory": [],
+        "assignedBy": "d32b463f-4223-4aa0-9578-05bc3ea811fb",
+        "createdAt": "2026-11-07T10:00:54.010Z",
+        "updatedAt": "2026-11-07T10:00:54.010Z",
+        "_class": "com.techmap.classes.ClassRoadmapAllocation"
+      }
+    ]
+  },
+  "notRun": [
+    "DONE case: selected local test node has no DONE record; no artificial completion or legacy bypass used. Progress unchanged was verified for actual pre-existing state.",
+    "Browser UI E2E: NOT RUN; user manual test required."
+  ],
+  "source": {
+    "roadmapId": "local-accounts-v1-d32b463f-course-1",
+    "nodeId": "local-accounts-v1-d32b463f-course-1-node-1",
+    "publishEventId": "legacy-baseline:local-demo-published-v1:local-accounts-v1-d32b463f-course-1"
+  },
+  "pass": true
+}
