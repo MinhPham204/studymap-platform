@@ -5,6 +5,26 @@
 Tách nội dung giáo viên đang chỉnh sửa khỏi nội dung người học đã nhận, đồng thời bảo đảm mỗi lần Publish phản ánh chính xác một checkpoint Draft đã được lưu bền vững.
 
 ## Requirements
+
+### Requirement: Create khởi tạo Published và Draft cùng roadmap
+Khi chủ sở hữu tạo roadmap thủ công, hệ thống MUST tạo `RoadMap`, Published hiện hành ban đầu và Draft hiện hành với cùng `roadmapId` như một thao tác nguyên tử. Published ban đầu MUST chứa metadata đã tạo và graph rỗng; Draft MUST có baseline chỉ tới Published đó. Hệ thống MUST chỉ trả Create thành công sau khi cả ba trạng thái đã được ghi bền vững.
+
+#### Scenario: Tạo roadmap mới thành công
+- **WHEN** giáo viên có quyền tạo roadmap gửi Create hợp lệ
+- **THEN** API trả cùng `roadmapId` có thể đọc qua Draft và Published; bản Published ban đầu có tên, mô tả, category và graph rỗng
+
+#### Scenario: Một bước ghi Create thất bại
+- **WHEN** việc ghi RoadMap, Published hoặc Draft thất bại
+- **THEN** Create trả lỗi và không để lại roadmap thiếu một trong ba trạng thái
+
+#### Scenario: Người không có quyền tạo
+- **WHEN** người không có quyền tạo gửi Create
+- **THEN** hệ thống từ chối và không tạo RoadMap, Published hoặc Draft
+
+#### Scenario: Tải lại roadmap vừa tạo
+- **WHEN** chủ sở hữu rời editor rồi mở lại roadmap vừa tạo
+- **THEN** trang xem đọc được Published ban đầu và editor đọc được Draft theo cùng identity
+
 ### Requirement: Draft có một trạng thái mutable riêng
 Hệ thống MUST duy trì một Draft hiện hành riêng cho mỗi roadmap và chỉ chấp nhận thay đổi Draft từ luồng cộng tác realtime được cấp quyền. Autosave MUST cập nhật Draft hiện hành, không tạo Published version mới.
 
@@ -35,7 +55,7 @@ Hệ thống MUST cấp checkpoint identity/sequence cho snapshot và chỉ xác
 - **THEN** checkpoint chưa được xác nhận và sự kiện chưa được xử lý phải còn khả năng retry
 
 ### Requirement: Publish thay Published hiện hành từ đúng checkpoint đã xác nhận
-Publish MUST được giáo viên khởi tạo rõ ràng và MUST thay Published hiện hành từ đúng checkpoint đã được xác nhận lưu bền vững. Nếu checkpoint không thể xác nhận trong thời hạn xử lý, hệ thống MUST từ chối Publish.
+Publish MUST được giáo viên khởi tạo rõ ràng và MUST thay Published hiện hành từ đúng checkpoint đã được xác nhận lưu bền vững, bao gồm tài nguyên node trong checkpoint. Nếu checkpoint không thể xác nhận trong thời hạn xử lý, hệ thống MUST từ chối Publish.
 
 #### Scenario: Publish thành công từ checkpoint
 - **WHEN** giáo viên yêu cầu Publish và hệ thống xác nhận checkpoint đích đã lưu bền vững
@@ -48,6 +68,10 @@ Publish MUST được giáo viên khởi tạo rõ ràng và MUST thay Published
 #### Scenario: Draft tiếp tục được sửa sau khi chốt checkpoint
 - **WHEN** checkpoint đã được chụp để Publish và giáo viên tiếp tục chỉnh sửa Draft
 - **THEN** nội dung Published dùng checkpoint đã chụp, còn các chỉnh sửa mới chỉ thuộc Draft và không bị mất
+
+#### Scenario: Tài nguyên node nằm trong checkpoint
+- **WHEN** giáo viên Publish checkpoint có tài nguyên node được thêm, sửa, gỡ hoặc đổi thứ tự
+- **THEN** Published hiện hành phản ánh đúng tài nguyên node của checkpoint đó, còn Draft mới hơn không lọt vào Published
 
 ### Requirement: Publish retry không lặp tác động
 Hệ thống MUST xử lý lặp lại một yêu cầu Publish có cùng `publishRequestId` theo cách idempotent.
@@ -66,6 +90,25 @@ Hệ thống MUST duy trì một Published hiện hành cho roadmap và cung c�
 #### Scenario: Đọc Published trái quyền
 - **WHEN** người dùng không có quyền đọc roadmap yêu cầu Published
 - **THEN** hệ thống từ chối và không tiết lộ nội dung
+
+### Requirement: Danh mục tài liệu đầu roadmap theo Published hiện hành
+Danh mục tài liệu đầu roadmap MUST được tổng hợp từ `node.resources` của Published hiện hành, hiển thị node sở hữu và cho điều hướng tới node đó. Danh mục MUST áp cùng quyền xem roadmap/file với màn học; không đọc Draft hoặc `RoadMap.resources` cũ làm nguồn Published.
+
+#### Scenario: Tài liệu ở nhiều node
+- **WHEN** Published có tài liệu ở hai node
+- **THEN** danh mục hiển thị hai nhóm tài liệu cùng tên node, đúng thứ tự node/tài liệu và liên kết tới mỗi node
+
+#### Scenario: Roadmap public
+- **WHEN** khách ẩn danh mở roadmap public đã Publish
+- **THEN** khách thấy danh mục và mở/tải tài liệu Published theo quyền public
+
+#### Scenario: Roadmap private
+- **WHEN** người ngoài mở roadmap private hoặc yêu cầu file từ danh mục
+- **THEN** hệ thống từ chối và không lộ metadata hay bytes
+
+#### Scenario: Publish mới
+- **WHEN** giáo viên Publish checkpoint Draft mới
+- **THEN** danh mục đổi cùng Published hiện hành; các đường đọc Published của roadmap nhận cùng nội dung mới, còn evidence cũ giữ nguyên
 
 ### Requirement: Allocation tham chiếu roadmap hiện hành
 Mỗi allocation lớp MUST lưu `allocationId`, `classId` và `roadmapId`; allocation mới và hiện hữu MUST đọc Published hiện hành của roadmap. Luồng mới MUST NOT pin/switch `roadmapVersionId`. Legacy version-bound allocation tiếp tục đọc theo identity đã lưu, không bị gán lại.

@@ -8,15 +8,15 @@
 
 - [x] 1.1 [A/A1] Trong `roadmap-service`, bổ sung model/repository cho một Draft mutable mỗi roadmap và checkpoint identity/sequence; giữ riêng với graph learner-facing, xác minh bằng unit/integration test rằng cập nhật Draft không sửa Published/legacy graph.
 - [x] 1.2 [A/A1] Cập nhật Redis stream contract giữa `hocuspocus-server` và `roadmap-service` để mang `checkpointId`/sequence và deduplicate; xác minh bằng test consumer xử lý lặp cùng checkpoint mà không làm sai thứ tự/trạng thái.
-- [ ] 1.3 [A/A1] Bổ sung application acknowledgement sau Mongo write thành công; chỉ XACK event sau khi ghi thành công, giữ pending event khi lỗi và trim acknowledged events theo consumer-group safety/retention; xác minh bằng integration test Redis thử nghiệm cho success, retry và restart consumer.
-- [ ] 1.4 [A/A1] Cấu hình coalesce/debounce autosave rõ ràng ở Hocuspocus và cập nhật Draft hiện hành thay vì tạo revision/version mỗi snapshot; xác minh bằng test nhiều snapshot dồn chỉ tạo/cập nhật một Draft và không tạo Published version.
+- [x] 1.3 [A/A1] Bổ sung application acknowledgement sau Mongo write thành công; chỉ XACK event sau khi ghi thành công, giữ pending event khi lỗi và trim acknowledged events theo consumer-group safety/retention; xác minh bằng integration test Redis thử nghiệm cho success, retry và restart consumer. `RedisStreamRecoveryIntegrationTest` PASS trên Redis dev 6382 với stream key tạm ngày 30/10/2026.
+- [x] 1.4 [A/A1] Cấu hình coalesce/debounce autosave rõ ràng ở Hocuspocus và cập nhật Draft hiện hành thay vì tạo revision/version mỗi snapshot; xác minh bằng test nhiều snapshot dồn chỉ tạo/cập nhật một Draft và không tạo Published version. Hocuspocus debounce test và `RoadmapDraftCoalescingIntegrationTest` (6 snapshot, Mongo DB tạm) PASS ngày 30/10/2026.
 - [x] 1.5 [A/A1] Cập nhật hướng dẫn/config mẫu cho checkpoint, coalesce và Redis retention; xác minh cấu hình mẫu không chứa secret và docs mô tả đúng điều kiện application acknowledgement.
 
 ## 2. Checkpointed Publish và version API — Owner A
 
 - [x] 2.1 [A/A2] Bổ sung luồng yêu cầu checkpoint và staging snapshot bất biến trong `roadmap-service`; xác minh bằng test checkpoint chưa durable thì chưa được xác nhận và Draft edit sau checkpoint không đổi staging.
 - [x] 2.2 [A/A2] Bổ sung Publish tạo `roadmapVersionId` từ đúng checkpoint đã durable, timeout/failure không dùng snapshot cũ hơn, và `publishRequestId` idempotency; xác minh unit test timeout/idempotency và live Redis/Mongo test Publish đúng checkpoint, Draft mới hơn không bị lấy, retry không tạo version trùng.
-- [ ] 2.3 [A/A2] Bổ sung kiểm tra quyền và API đọc Draft, Publish, đọc Published latest/specific version theo convention hiện hữu; xác minh bằng API tests cho quyền hợp lệ, từ chối trái quyền, version không tồn tại/sai roadmap và payload lỗi.
+- [x] 2.3 [A/A2] Bổ sung kiểm tra quyền và API đọc Draft, Publish, đọc Published latest/specific version theo convention hiện hữu; xác minh bằng API tests cho quyền hợp lệ, từ chối trái quyền, version không tồn tại/sai roadmap và payload lỗi. `RoadmapPublishApiPermissionTest` PASS (4 tests) ngày 30/10/2026; version-specific chỉ áp dụng reader legacy.
 - [x] 2.4 [A/A2] Cập nhật API contract/sample payload về `roadmapId`, `checkpointId`/sequence, `publishRequestId` và publish-event identity; `roadmapVersionId` chỉ còn là trường legacy khi response đọc đúng record cũ có trường đó.
 
 ## 3. Editor Draft và Publish — Owner A

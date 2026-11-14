@@ -46,3 +46,11 @@ Owner C, reviewer B và A/B. Repo tổng, docs, roadmap-service và memap-fronte
 
 - [x] 6.1 Resolve conflict và tách API version-bound legacy khỏi API current Published để không trùng mapping; giữ các kết quả cũ, tab Roadmap/Flashcard và luồng xuất bản mới.
 - [x] 6.2 Chạy build/test/lint phù hợp, ghi giới hạn/baseline trong ACCEPTANCE.md, push các repo sở hữu lên vutran trước khi cập nhật gitlink repo tổng. Không archive hoặc seed/migrate dữ liệu thật.
+
+### Sửa lỗi truy cập allocation — 08/11/2026
+
+Theo yêu cầu người dùng, tiếp tục phần mở roadmap của task 2.3 trong roadmap-service/memap-frontend: Shared with me phải mở đúng classId/allocationId; trạng thái metadata Published không được dùng để khóa quyền thành viên. Bổ sung đọc tương thích snapshot Published lớp cũ theo nhận dạng và tính duy nhất, không lấy Draft hoặc thay dữ liệu học. Owner C, reviewer B và A cho hợp đồng Published. Chi tiết và bằng chứng ở `roadmap-service/docs/SHARED_ROADMAP_ALLOCATIONS.md`.
+
+Task 2.3 giữ unchecked vì các tiêu chí group targeting/source selection rộng hơn chưa được nghiệm thu trong sửa lỗi này. Không đánh dấu các task C2 khác, tự push hoặc archive. Theo ràng buộc người dùng, kiểm thử dùng container hiện có, không tạo container phụ.
+
+Sửa tiếp tab Flashcard cho student theo phần nội dung của task 2.1/2.3: lấy các bộ thuộc Published/placement của roadmap đã giao, bao gồm snapshot lớp cũ, mang classId/allocationId vào dòng và phiên học; tách tiến độ và kiểm tra thu hồi membership. Bằng chứng và hợp đồng ở `roadmap-service/docs/ALLOCATED_FLASHCARDS.md`. Các task tổng giữ unchecked; không tự chọn quy tắc kế thừa dữ liệu học lịch sử hoặc công thức C3.

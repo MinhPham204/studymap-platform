@@ -55,10 +55,6 @@
 !**/.yarn/sdks
 !**/.yarn/versions
 
-### Environment files ###
-**/.env
-**/.env.*
-!**/.env.example
 
 ### Logs ###
 **/logs/
@@ -128,9 +124,11 @@ upload/
 **/coverage/
 .gitnexus
 
-### Local acceptance environment and seed tooling ###
 /scripts/c-acceptance/
 
 # Báo cáo nghiệm thu riêng: nội dung chung nằm trong ACCEPTANCE.md
 /ACCEPTANCE_C[1-6].md
 /ACCEPTANCE_C3_GUARD.md
+
+# Local task notes
+/task_nguoi_c.md

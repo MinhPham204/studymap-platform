@@ -41,7 +41,7 @@ flowchart TB
     Hocuspocus --> Mongo
     Storage --> MinIO[MinIO :9000]
     AI --> Providers[OpenAI / Tavily]
-    Payment --> Stripe[Stripe]
+    Payment --> PayOS[PayOS live checkout]
 ```
 
 Redis supports caching, streams, and Pub/Sub. RabbitMQ supports asynchronous service events. Spring Boot Admin monitors the registered Spring services.
@@ -74,7 +74,7 @@ The notification Compose service is named `notification-service`; its existing r
 | `profile-db` | `memap-postgres`, `pgvector/pgvector:pg17` | `127.0.0.1:5433` -> 5432 | PostgreSQL database `profile-db` |
 | `redis` | `redis:6.0` | 6382 -> 6379 | Cache, streams, Pub/Sub |
 | `rabbitmq` | `rabbitmq:4.1.6-management-alpine` | 5672; management 15672 | AMQP messages |
-| `minio` | `minio/minio:latest` | 9000; console 9001 | Object storage |
+| `minio` | `pgsty/silo:RELEASE.2026-10-26T00-00-00Z` | 9000; console 9001 | S3-compatible object storage |
 | `keycloak` (dev override) | `quay.io/keycloak/keycloak:26.8.0` | `127.0.0.1:8080` -> 8080 | Realm and identities in its separate named volume |
 
 The MongoDB names above are configured application databases, all inside **one** MongoDB container. MongoDB materializes a database when collections/data are created; an empty configured database may not appear in `show dbs`. MongoDB also has system databases such as `admin`, `config`, and `local`.
@@ -107,7 +107,7 @@ There is no MySQL service in the root Compose configuration. Named volumes retai
 - AI roadmap generation through an in-process asynchronous pipeline with Tavily research, structure generation, content expansion, progress events, and retry support.
 - Spring AI uses OpenAI chat (`OPENAI_MODEL`, default `gpt-4o-mini`), OpenAI embeddings (`text-embedding-3-small`), PostgreSQL pgvector, and JDBC chat memory. The current application configuration does not use Groq or Pinecone.
 - Template-based notifications with REST/internal API ingestion, Redis Streams retry/DLQ handling, and SSE delivery.
-- Credit accounts, subscription plans, Stripe integration, and payment events.
+- Credit grants, VND plan catalog, PayOS live payment orders, and payment events.
 - File upload/download, checksums, ownership checks, and MinIO storage. Storage's configured default backend is `minio`, with a 1024 MB multipart limit.
 - Keycloak login and role-based application access (`STUDENT`, `TEACHER`, `ADMIN`), profiles, and invitations.
 - Admin screens for users, invitations, categories, and roadmaps.
@@ -133,14 +133,14 @@ Review the root `.env`, `.env.minio`, and each service's `.env` before starting:
 - Per-service `.env` files supply service settings, API keys, and integration credentials. Compose `environment` values override the same keys from `env_file`.
 - Container database/object-store hosts are `mongodb:27017`, `memap-postgres:5432`, and `minio:9000`. Host-run services use `localhost:27017`, `localhost:5433`, and `localhost:9000` respectively.
 - AI integrations require the configured OpenAI/Tavily keys; payment and email integrations require their own credentials.
-- MinIO currently has `pull_policy: never`; the `minio/minio:latest` image must already exist locally before starting it.
+- Object storage uses the pinned PGSTY Silo image, a maintained MinIO-compatible fork. Compose downloads it when it is not already available locally.
 
 ### First start with empty volumes
 
 Run from the StudyMap root. Start the databases first:
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait mongodb profile-db
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mongodb profile-db
 ```
 
 MongoDB starts with `--replSet rs0`, but Compose does not initialize the replica set. On a **new, uninitialized** MongoDB volume, run this once:
@@ -150,7 +150,13 @@ docker compose exec -T mongodb mongosh --quiet --eval 'rs.initiate({_id:"rs0",me
 docker compose exec -T mongodb mongosh --quiet --eval 'db.hello().isWritablePrimary'
 ```
 
-Wait until the second command returns `true` before starting applications. Existing initialized volumes do not need another `rs.initiate()`.
+Wait until the second command returns `true`, then wait for MongoDB's writable-primary health check before starting applications:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait mongodb
+```
+
+Application containers that depend on MongoDB now wait for a writable primary instead of starting when MongoDB only answers `ping`. Existing initialized volumes do not need another `rs.initiate()`.
 
 Prepare the AI schema and PostgreSQL extensions before starting AI (the following command can also be rerun):
 
@@ -302,7 +308,7 @@ StudyMap/
 ├── roadmap-service/         # Roadmaps, quizzes, learning / MongoDB
 ├── roadmap-ai-service/      # AI / MongoDB + PostgreSQL pgvector
 ├── notification-serice/     # Notifications / MongoDB + Redis + SSE
-├── payment-service/         # Credits, subscriptions, Stripe / MongoDB
+├── payment-service/         # Credits, subscriptions, PayOS / MongoDB
 ├── storage-service/         # File metadata / MongoDB; objects / MinIO
 ├── hocuspocus-server/        # Real-time Y.js collaboration
 ├── spring-boot-admin-server/ # Service monitoring
