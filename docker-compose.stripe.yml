@@ -1,0 +1,17 @@
+# Kenh thanh toan the (Stripe SANDBOX) cho payment-service. Chi chua TEN bien va gia tri mac dinh an toan,
+# khong chua secret. Gia tri that dat trong .env.local-runtime (da duoc Git ignore) hoac bien moi truong shell.
+# Mac dinh tat: STRIPE_ENABLED=false thi moi luong PayOS khong doi. Service tu choi key live (sk_live_...).
+#
+# Chay:
+#   docker compose --env-file .env.local-runtime -f docker-compose.yml -f docker-compose.local.yml -f docker-compose.stripe.yml up -d --no-deps --build payment-service
+# Huong dan day du: payment-service/README.md, muc "Thanh toan the (Stripe sandbox)".
+services:
+  payment-service:
+    environment:
+      STRIPE_ENABLED: ${STRIPE_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-http://localhost:5173/billing/success}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-http://localhost:5173/billing/cancel}
+      STRIPE_PORTAL_RETURN_URL: ${STRIPE_PORTAL_RETURN_URL:-http://localhost:5173/billing}
+      STRIPE_ATTACH_TEST_CLOCK: ${STRIPE_ATTACH_TEST_CLOCK:-false}

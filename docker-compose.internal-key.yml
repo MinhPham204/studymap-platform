@@ -1,0 +1,24 @@
+# Local-only: shared service-to-service key for the gateway active-account check.
+# Run with: docker compose --env-file .env.local-runtime -f docker-compose.yml -f docker-compose.local.yml -f docker-compose.internal-key.yml up -d --no-deps --build <svc>
+services:
+  api-gateway:
+    environment:
+      INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+  profile-service:
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      SECURITY_INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+  hocuspocus-server:
+    environment:
+      INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+      PROFILE_SERVICE_URL: http://profile-service:8082/profile
+  payment-service:
+    environment:
+      INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://host.docker.internal:8080/realms/tech_map/protocol/openid-connect/certs
+  roadmap-service:
+    environment:
+      APP_PAYMENT_SERVICE_INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+      APP_PROFILE_SERVICE_INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
