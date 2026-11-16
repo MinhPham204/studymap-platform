@@ -1,0 +1,9 @@
+# Ghi de gia goi PRO/PREMIUM (VND) tu .env.local-runtime ma khong dung toi payment-service/.env (file do bi Git theo doi).
+# Dang bare-key: bien khong dat thi khong ghi de, giu gia tri cu. Stripe khong thu cac hoa don duoi muc toi thieu
+# (thuc nghiem tren sandbox: 8.000 VND khong thu, tu 9.000 VND tro len thu duoc), nen dat gia >= 10.000 VND.
+# Luu y: day cung la gia PayOS that. PREMIUM phai cao hon PRO de nang cap duoc.
+services:
+  payment-service:
+    environment:
+      - PAYMENT_PRO_AMOUNT_VND
+      - PAYMENT_PREMIUM_AMOUNT_VND

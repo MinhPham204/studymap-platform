@@ -16,6 +16,7 @@ services:
     volumes:
       - keycloak-dev-data:/opt/keycloak/data
       - ./keycloak/tech_map-realm.json:/opt/keycloak/data/import/tech_map-realm.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
     healthcheck:
       test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/localhost/9000; printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
       interval: 10s

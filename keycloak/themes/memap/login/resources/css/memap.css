@@ -1,0 +1,169 @@
+#keycloak-bg {
+  --memap-blue: #0369a1;
+  --memap-border: #dbe4ee;
+  --memap-muted: #526680;
+  background: #f4f7fa;
+  color: #0f172a;
+  font-family: system-ui, sans-serif;
+}
+#keycloak-bg .pf-v5-c-login {
+  min-height: 100vh;
+  background: transparent;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1rem;
+}
+#keycloak-bg .pf-v5-c-login__container {
+  display: block;
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  margin: 0;
+}
+#kc-header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 4rem;
+  min-height: 0;
+  margin: 0;
+  padding: .75rem clamp(1rem, 3vw, 2rem);
+  background: #fff;
+  border-bottom: 1px solid var(--memap-border);
+}
+#keycloak-bg:has(.memap-login-brand) #kc-header-wrapper { visibility: hidden; }
+.memap-login-brand {
+  position: absolute;
+  inset: 0 auto auto clamp(1rem, 3vw, 2rem);
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  text-align: start;
+  z-index: 1;
+}
+.memap-login-brand img {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: .5rem;
+  border-radius: .75rem;
+  background: #0284c7;
+}
+.memap-login-brand strong { display: block; font-size: 1.2rem; }
+.memap-login-brand strong span { color: #0284c7; }
+.memap-login-brand small {
+  display: block;
+  color: var(--memap-muted);
+  font-size: .625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+#keycloak-bg .pf-v5-c-login__main {
+  border: 1px solid var(--memap-border);
+  border-top: 4px solid #0ea5e9;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+}
+#keycloak-bg .pf-v5-c-login__main-header {
+  padding: 1.75rem 2rem 0;
+}
+#kc-page-title {
+  width: 100%;
+  color: #0f172a;
+  font: 800 1.5rem/1.25 system-ui, sans-serif;
+  text-align: center;
+}
+#kc-page-title:has(.memap-login-title)::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto .875rem;
+  border: 1px solid #d8effc;
+  border-radius: 50%;
+  background: #eef8fe url("../img/user.svg") center / 1.25rem no-repeat;
+}
+.memap-login-description {
+  display: block;
+  margin-top: .5rem;
+  color: var(--memap-muted);
+  font-size: .875rem;
+  font-weight: 400;
+}
+#keycloak-bg .pf-v5-c-login__main-body {
+  padding: 1.5rem 2rem 2rem;
+}
+#kc-form-login {
+  gap: 1rem;
+}
+#kc-form-login .pf-v5-c-form-control {
+  display: flex;
+  align-items: stretch;
+  min-height: 2.625rem;
+  border-radius: .5rem;
+  --pf-v5-c-form-control--BorderBottomColor: #c4d2e4;
+  --pf-v5-c-form-control--BorderTopColor: #c4d2e4;
+  --pf-v5-c-form-control--BorderRightColor: #c4d2e4;
+  --pf-v5-c-form-control--BorderLeftColor: #c4d2e4;
+}
+#kc-content a { color: var(--memap-blue); }
+#kc-login {
+  min-height: 2.75rem;
+  background: var(--memap-blue);
+  border-radius: .5rem;
+  font-weight: 750;
+}
+#kc-login:hover { background: #025a8a; }
+#kc-content :is(a, input, button):focus-visible {
+  outline: 2px solid var(--memap-blue);
+  outline-offset: 2px;
+}
+.memap-login-caption {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--memap-border);
+  color: var(--memap-muted);
+  font-size: .75rem;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  #keycloak-bg .pf-v5-c-login__main-header,
+  #keycloak-bg .pf-v5-c-login__main-body { padding-inline: 1.25rem; }
+}
+
+#kc-form-login .pf-v5-c-form-control::before,
+#kc-form-login .pf-v5-c-form-control::after { border: 0; }
+#kc-form-login .pf-v5-c-form-control { border: 1px solid #c4d2e4; }
+#kc-form-login .pf-v5-c-form-control:focus-within { border-color: #0284c7; }
+#kc-form-login .pf-v5-c-input-group button {
+  height: 100%;
+  border: 0;
+  color: var(--memap-muted);
+}
+#kc-form-login .pf-v5-c-input-group button::after { border: 0; }
+/* Override the upstream desktop grid's intrinsic card width. */
+#keycloak-bg .pf-v5-c-login__main {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  min-width: 0;
+}
+#kc-form-login .pf-v5-c-form-control > input {
+  width: 100%;
+  min-width: 0;
+  padding-inline: .75rem;
+}
+#kc-form-login .pf-v5-c-form-control > input:focus-visible { outline: none; }
+#kc-form-login .pf-v5-c-input-group {
+  display: flex;
+  border: 1px solid #c4d2e4;
+  border-radius: .5rem;
+}
+#kc-form-login .pf-v5-c-input-group:focus-within { border-color: #0284c7; }
+#kc-form-login .pf-v5-c-input-group .pf-v5-c-form-control { border: 0; }
+#kc-form-login .pf-v5-c-input-group .pf-m-fill { min-width: 0; flex: 1; }
+
+#keycloak-bg .pf-v5-c-login__container { display: flex !important; flex-direction: column; align-items: center; width: min(28rem, calc(100vw - 2rem)) !important; margin: 0 !important; padding: 0 !important; }
+#keycloak-bg .pf-v5-c-login__main { margin: 0 !important; }
