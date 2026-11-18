@@ -6,6 +6,46 @@ Allow teachers to allocate the current Published roadmap and class-specific lear
 
 ## ADDED Requirements
 
+### Requirement: Kết quả độc lập theo từng vị trí
+Theo xác nhận ngày 09/11/2026, hệ thống MUST tách Quiz attempt, Assignment submission và Flashcard session theo allocation và `logicalActivityId`, giữ snapshot nội dung/kết quả bất biến. Evidence thiếu scope MUST được giữ trong luồng legacy/self-study, không tự kế thừa vào vị trí mới.
+
+#### Scenario: Một bài dùng hai lần trong một allocation
+- **WHEN** học sinh làm cùng asset ở hai vị trí của cùng allocation
+- **THEN** số lượt, câu trả lời, bài nộp và tiến độ phiên học của vị trí thứ nhất không thay trạng thái vị trí thứ hai
+
+#### Scenario: Request thiếu vị trí và nguồn có nhiều vị trí
+- **WHEN** request học chỉ có allocation/asset và nguồn hiện hành có nhiều vị trí phù hợp
+- **THEN** API từ chối thay vì chọn một vị trí hoặc gộp evidence
+
+### Requirement: Deadline từng vị trí
+Hệ thống MUST cho phép đặt/sửa/bỏ hạn từng activity. Hạn hiệu lực MUST ưu tiên activity, rồi node, rồi allocation. Hạn MUST không trước ngày bắt đầu allocation; thay lịch MUST không sửa lịch nguồn hay allocation khác. Kết quả đã nộp MUST giữ hạn hiệu lực và late classification đã ghi nhận.
+
+#### Scenario: Gỡ hạn activity
+- **WHEN** giáo viên bỏ hạn của một vị trí
+- **THEN** vị trí đó dùng hạn node/allocation còn hiệu lực; vị trí khác và kết quả đã ghi nhận không đổi
+
+### Requirement: Thông báo allocation có thể retry và mở đúng scope
+Mutation giao học/lịch/yêu cầu MUST lưu event bền vững cùng dữ liệu. Dispatcher MUST dùng audience hiện tại của lớp/nhóm, giữ event identity khi retry và gửi qua transport hiện hữu. Reference MUST đủ lớp/allocation/roadmap; nội dung inbox MUST không lộ nội dung riêng khi quyền bị thu hồi.
+
+#### Scenario: Retry sau lỗi transport
+- **WHEN** publish thông báo lỗi rồi được thử lại
+- **THEN** event vẫn pending cho đến khi gửi được và consumer khử trùng theo cùng event identity
+
+#### Scenario: Mở thông báo sau khi bị gỡ khỏi nhóm
+- **WHEN** học sinh mở liên kết allocation đã mất quyền
+- **THEN** API đích từ chối; reference không tự cấp quyền xem hoặc làm bài
+
+### Requirement: Xác nhận duyệt nội dung thủ công
+Nội dung Quiz/Flashcard/Assignment tạo thủ công MUST dùng thao tác Publish/Đăng làm xác nhận duyệt; không yêu cầu bước Approve riêng. Nội dung chưa Đăng và chưa thuộc Published hiện hành MUST NOT được giao cho học sinh bằng API chọn nguồn. Việc tạo bản nháp trong màn soạn hoạt động lớp MUST NOT tự làm bản nháp khả dụng cho học sinh. AI knowledge check MUST giữ hợp đồng approve/publish hiện hữu.
+
+#### Scenario: Nguồn thủ công chưa Đăng
+- **WHEN** giáo viên chọn một asset thủ công chưa Đăng và chưa thuộc Published hiện hành để giao học
+- **THEN** API từ chối nguồn đó, không coi quyền sở hữu hoặc cờ thư viện là bằng chứng duyệt
+
+#### Scenario: Nguồn thủ công đã Đăng
+- **WHEN** giáo viên có quyền giao nội dung thủ công đã Đăng
+- **THEN** hệ thống cho phép dùng nội dung mà không thêm bước Approve riêng
+
 ### Requirement: Class groups
 The system SHALL let only the class owner create, rename and delete groups and add or remove current class students. Group access SHALL require current class membership.
 

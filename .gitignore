@@ -132,3 +132,7 @@ upload/
 
 # Local task notes
 /task_nguoi_c.md
+
+# Dữ liệu mẫu và checklist kiểm thử cục bộ
+/artifacts/
+/TEST_C2_CLASS_DEADLINE.md

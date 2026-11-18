@@ -8,6 +8,8 @@ C1 provides private classes, but teachers cannot allocate the current Published 
 
 ## What Changes
 
+- Xác nhận chủ dự án ngày 09/11/2026: Publish/Đăng là duyệt nội dung thủ công; kết quả và deadline tách riêng theo từng vị trí (`logicalActivityId`) trong một allocation, kể cả khi dùng chung asset. Các lớp vẫn tách theo `allocationId`; lịch sử thiếu scope không tự được gán lại.
+
 - Manage class groups and validate members against the current class roster.
 - Allocate one or more roadmaps with current Published content and approved class/group learning content with start dates, deadlines and completion requirements.
 - The earlier D08 decision to pin and explicitly switch an assigned Published version is superseded for new flows; existing version-bound records remain legacy read-only identity.
