@@ -11,14 +11,14 @@ Tasks 1.1–1.2 are independent work authorized by the owner using C1 alone. For
 
 ## 2. Current Published allocations
 
-- [ ] 2.1 Extend the class allocation API to group-targeted allocations and approved Quiz/Flashcard/Assignment content with completion requirements; use `roadmapId` and current Published content, document the A/B contract, and test rejection of Draft/unpublished/inaccessible sources and mismatched roadmap/content IDs.
+- [x] 2.1 Extend the class allocation API to group-targeted allocations and approved Quiz/Flashcard/Assignment content with completion requirements; use `roadmapId` and current Published content, document the A/B contract, and test rejection of Draft/unpublished/inaccessible sources and mismatched roadmap/content IDs.
 - [x] 2.2 Superseded by the 2026-10-29 product contract: do not implement or expose allocation version switching for new flows. Preserve any existing `roadmapVersionId` as legacy read-only evidence; new allocations read current Published content by `roadmapId`.
 - [ ] 2.3 Connect Published-content selection, allocation list/detail and class UI without a version picker or switch action; pass interaction tests for several roadmaps, group targeting, source selection and failed API requests, and document the teacher/student flow.
 
 ## 3. Schedules and learner integration
 
-- [ ] 3.1 Implement start dates and optional allocation/node deadlines with set/edit/remove and consistent fallback; document date semantics and pass tests for invalid windows, deadline removal and cross-class isolation.
-- [ ] 3.2 Extend Quiz/Assignment evidence with class/group learner authorization, allocation identity and immutable content/result snapshots plus effective schedules, including late submission acceptance/classification; pass integration tests for one learner in two classes, independent attempts/results, start-date enforcement and access revocation, and document compatible non-class behavior. New evidence does not require a Published version pin; legacy `roadmapVersionId` remains unchanged when present.
+- [ ] 3.1 Implement start dates and optional allocation/node/activity-position deadlines with set/edit/remove and activity → node → allocation fallback; document UTC semantics and pass tests for invalid windows, deadline removal and cross-class/position isolation (position scope confirmed 2026-11-09).
+- [ ] 3.2 Extend Quiz/Assignment/Flashcard evidence with class/group learner authorization, allocation/logical-activity identity and immutable content/result snapshots plus effective schedules, including late submission acceptance/classification; pass integration tests for one learner in two classes, repeated assets in different positions, independent attempts/results, start-date enforcement and access revocation, and document compatible non-class behavior. New evidence does not require a Published version pin; legacy `roadmapVersionId` remains unchanged when present. Flashcard scope follows the existing 2026-11-08 note and position identity confirmed 2026-11-09.
 - [ ] 3.3 Connect schedule editing and effective schedule/late-state display to learner and teacher screens; pass frontend tests for edit/remove, group scope and server failures, and document the screens.
 
 ## 4. Announcements
