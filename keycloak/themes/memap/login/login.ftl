@@ -6,7 +6,7 @@
 <!-- template: login.ftl -->
 
     <#if section = "header">
-        <div class="memap-login-brand" aria-label="MeMap Learning Roadmap">
+        <div class="memap-login-brand" aria-label="StudyMap Learning Roadmap">
     <img src="${url.resourcesPath}/img/map.svg" alt="">
     <span><strong>Me<span>Map</span></strong><small>Learning Roadmap</small></span>
 </div>
