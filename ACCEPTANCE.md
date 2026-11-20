@@ -1,4 +1,4 @@
-﻿# Nghiệm thu dự án MeMap / StudyMap
+﻿# Nghiệm thu dự án StudyMap
 
 Cập nhật 29/10/2026 sau khi sửa hướng triển khai theo yêu cầu người dùng.
 

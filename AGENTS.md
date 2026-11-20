@@ -1,4 +1,4 @@
-# MeMap / StudyMap — hướng dẫn làm việc với Codex
+# StudyMap — hướng dẫn làm việc với Codex
 
 ## Bắt đầu một task
 
