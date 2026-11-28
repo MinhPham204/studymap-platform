@@ -21,14 +21,15 @@ Q4–Q6 còn mở, không làm trong change này.
 2. Trong change: `proposal.md`, `design.md`, `specs/node-ai-content-source/spec.md`, `tasks.md`, `SURVEY.md`, `CONSUMERS-F1-F5.md`, `evidence/*.java.txt`.
 3. `docs/codex/CONTRACTS.md` (CT-01, CT-02, mục 7) và `docs/codex/NODE_CHAT_RAG.md`.
 
-## 3. Trạng thái workspace khi lập kế hoạch
+## 3. Trạng thái workspace
 
-Repo tổng, `roadmap-service`, `roadmap-ai-service` đang ở nhánh `b/ai-credit-metering` và có **thay đổi chưa commit** của change `secure-ai-service-access`. Trong `roadmap-service`:
+Ngày 28/11/2026, code của `secure-ai-service-access` đã được commit trên nhánh `b/bugfix-round` (chưa push) ở repo tổng, `roadmap-service` và `roadmap-ai-service`. Làm tiếp trên nhánh đó.
 
-- `shared/exception/GlobalExceptionHandler.java` (đã sửa)
-- `roadmap/controller/RoadmapNodeAuthoringContextController.java`, `NodeAuthoringContextTest.java` (chưa tracked)
+- `memap-frontend` còn ở `b/ai-credit-metering`, chưa có `b/bugfix-round`: trước bước 4 hỏi B muốn làm trên nhánh nào.
+- `docs` đang ở `main` với nhiều thay đổi chưa commit, gồm mục CT-01 mới trong `codex/CONTRACTS.md`.
+- Các repo còn thay đổi cục bộ không thuộc change này (`.env`, tài liệu, script demo, phần database trong `docker-compose.yml`).
 
-Chạy `git status` ở từng repo trước khi sửa. Không revert, không stash, không đổi nhánh, không `git add .`, không commit/push. Nên để B commit phần cũ sang nhánh riêng trước khi bắt đầu; nếu B chưa làm, báo lại và chỉ sửa đúng file của change này. Trạng thái này có thể đã khác: tin `git status`, không tin mục này.
+Chạy `git status` ở từng repo trước khi sửa. Không revert, không stash, không đổi nhánh, không `git add .`, không commit/push. Trạng thái có thể đã khác: tin `git status`, không tin mục này.
 
 ## 4. Quy tắc bắt buộc
 
