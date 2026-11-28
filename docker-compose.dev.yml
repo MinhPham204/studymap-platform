@@ -54,6 +54,8 @@ services:
   roadmap-ai-service:
     environment:
       GATEWAY_URL: http://localhost:8090
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
   payment-service:
     environment:
       GATEWAY_URL: http://localhost:8090
