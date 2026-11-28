@@ -1,0 +1,113 @@
+package com.techmap.roadmap;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.techmap.learning.knowledgecheck.KnowledgeCheckDraft.Actor;
+import com.techmap.learning.knowledgecheck.StoredNodeKnowledgeCheckSource;
+import com.techmap.roadmap.controller.EmbeddingSourceController;
+import com.techmap.roadmap.controller.RoadmapNodeAuthoringContextController;
+import com.techmap.roadmap.controller.RoadmapNodeChatSourceController;
+import com.techmap.roadmap.embedding.EmbeddingSourceOutbox;
+import com.techmap.roadmap.entity.Edge;
+import com.techmap.roadmap.entity.Node;
+import com.techmap.roadmap.entity.RoadMap;
+import com.techmap.roadmap.entity.RoadmapDraft;
+import com.techmap.roadmap.event.RoadmapStreamEvent;
+import com.techmap.roadmap.event.RoadmapStreamProcessor;
+import com.techmap.roadmap.repository.impl.RoadMapRepository;
+import com.techmap.roadmap.repository.impl.RoadmapCategoryRepository;
+import com.techmap.roadmap.service.impl.RoadmapDocumentSyncService;
+import com.techmap.shared.exception.AppException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+/** Scratchpad-only probe: what do CURRENT readers return after the editor saves a Draft checkpoint? */
+class NodeSourceStalenessProbeTest {
+    @AfterEach void cleanup() { SecurityContextHolder.clearContext(); }
+
+    @Test void editorCheckpointNeverReachesCurrentRoadmapReaders() throws Exception {
+        var root = RoadMap.builder().ownerId("owner").name("Old roadmap").sourceRevision(0L)
+                .nodes(List.of(Node.builder().nodeId("n").label("Old label").content("<p>old lesson</p>").build(),
+                        Node.builder().nodeId("p").label("Old neighbour").content("<p>old neighbour text</p>").build()))
+                .edges(List.of(Edge.builder().edgeId("e").source("p").target("n").build()))
+                .build();
+        var draft = RoadmapDraft.empty("r");
+        var repo = mock(RoadMapRepository.class);
+        when(repo.findByIdAndIsDeletedFalse("r")).thenReturn(Optional.of(root));
+        when(repo.findById("r")).thenReturn(Optional.of(root));
+        var mongo = mock(MongoTemplate.class);
+        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(RoadmapDraft.class)))
+                .thenAnswer(call -> {
+                    var set = ((Update) call.getArgument(1)).getUpdateObject().get("$set", org.bson.Document.class);
+                    @SuppressWarnings("unchecked") var nodes = (List<Node>) set.get("nodes");
+                    draft.setNodes(nodes);
+                    return draft;
+                });
+        when(mongo.findById("r", RoadmapDraft.class)).thenReturn(draft);
+        var outbox = mock(EmbeddingSourceOutbox.class);
+        when(outbox.isEnabled()).thenReturn(true);
+        var sync = new RoadmapDocumentSyncService(mongo, new ObjectMapper(), mock(RoadmapCategoryRepository.class), outbox);
+
+        var processed = new RoadmapStreamProcessor(sync).processEvent(Map.of(
+                "eventType", "DRAFT_CHECKPOINT", "roadmapId", "r", "checkpointId", "r:1", "checkpointSequence", "1",
+                "nodes", "[{\"nodeId\":\"n\",\"label\":\"New label\",\"content\":\"<p>new lesson</p>\"},"
+                        + "{\"nodeId\":\"p\",\"label\":\"New neighbour\",\"content\":\"<p>new neighbour text</p>\"},"
+                        + "{\"nodeId\":\"added\",\"label\":\"Added\",\"content\":\"<p>added lesson</p>\"}]",
+                "edges", "[]", "roadmapInfo", "{}"));
+
+        assertThat(processed).isNotNull();
+        assertThat(draft.getNodes()).extracting(Node::getLabel).containsExactly("New label", "New neighbour", "Added");
+        // No write of any kind targets the current roadmap, and no embedding pointer is staged.
+        verify(mongo, never()).updateFirst(any(Query.class), any(Update.class), eq(RoadMap.class));
+        verify(mongo, never()).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(RoadMap.class));
+        verify(repo, never()).save(any());
+        verifyNoInteractions(outbox);
+
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("owner", "x", List.of()));
+        var chat = new RoadmapNodeChatSourceController(repo);
+        var source = chat.source("r", "n").getResult();
+        assertThat(source.nodeLabel()).isEqualTo("Old label");
+        assertThat(source.plainText()).isEqualTo("old lesson");
+        assertThat(source.revision()).startsWith("current-r0:");
+        assertThat(source.neighbors()).singleElement().satisfies(n -> {
+            assertThat(n.label()).isEqualTo("Old neighbour");
+            assertThat(n.excerpt()).isEqualTo("old neighbour text");
+        });
+        assertThatThrownBy(() -> chat.source("r", "added")).isInstanceOf(AppException.class);
+
+        var snapshot = new EmbeddingSourceController(repo).snapshot("r");
+        assertThat(snapshot.nodes()).extracting(EmbeddingSourceController.SourceNode::plainText)
+                .containsExactly("old lesson", "old neighbour text");
+
+        var knowledge = new StoredNodeKnowledgeCheckSource(repo);
+        var teacher = new Actor("owner", true);
+        var ref = knowledge.current(teacher, "r", "n");
+        assertThat(ref.revision()).endsWith(sha("<p>old lesson</p>")).doesNotContain(sha("<p>new lesson</p>"));
+        assertThatThrownBy(() -> knowledge.current(teacher, "r", "added")).isInstanceOf(RuntimeException.class);
+
+        // Contrast: authoring-context (secure-ai-service-access) already follows the Draft.
+        var authoring = new RoadmapNodeAuthoringContextController(repo, mongo);
+        assertThat(authoring.authoringContext("r", "added").getResult().nodeLabel()).isEqualTo("Added");
+    }
+
+    private static String sha(String value) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+    }
+}

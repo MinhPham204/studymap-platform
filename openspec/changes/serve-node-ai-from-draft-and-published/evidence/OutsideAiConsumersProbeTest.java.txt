@@ -1,0 +1,150 @@
+package com.techmap.probe;
+
+import com.techmap.classes.*;
+import com.techmap.learning.dto.request.UpdateQuizRequest;
+import com.techmap.learning.entity.Quiz;
+import com.techmap.learning.repository.QuizRepository;
+import com.techmap.learning.service.RoadmapAssetMutationGuard;
+import com.techmap.learning.service.impl.QuizServiceImpl;
+import com.techmap.roadmap.config.aop.context.RoadmapContext;
+import com.techmap.roadmap.dto.request.comment.CreateCommentRequest;
+import com.techmap.roadmap.dto.request.roadmap.NodeStatusRequest;
+import com.techmap.roadmap.dto.request.roadmap.NodeTrackingUpdateRequest;
+import com.techmap.roadmap.dto.response.roadmap.RoadmapDetailResponse;
+import com.techmap.roadmap.dto.response.roadmap.RoadmapPublishedResponse;
+import com.techmap.roadmap.dto.response.roadmap.RoadmapResponse;
+import com.techmap.roadmap.entity.*;
+import com.techmap.roadmap.enums.*;
+import com.techmap.roadmap.mapper.RoadmapMapper;
+import com.techmap.roadmap.repository.impl.RoadMapRepository;
+import com.techmap.roadmap.repository.impl.RoadmapUserNodeStatusRepository;
+import com.techmap.roadmap.service.impl.*;
+import java.lang.reflect.Constructor;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.mockito.ArgumentCaptor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/** Scratchpad-only probe (F1-F4): node "added" exists in Draft/Published but not in the current RoadMap. */
+class OutsideAiConsumersProbeTest {
+    final Map<Class<?>, Object> mocks = new HashMap<>();
+    final Node old = Node.builder().nodeId("old").label("Old").build();
+    final Node added = Node.builder().nodeId("added").label("Added in editor").build();
+    RoadMap root;
+
+    @BeforeEach void setup() {
+        root = RoadMap.builder().ownerId("owner").name("R").scope(EAccessStatusRoadmap.GROUP)
+                .nodes(new ArrayList<>(List.of(old))).edges(new ArrayList<>()).permissions(new ArrayList<>()).build();
+        root.setId("r");
+        when(mocked(RoadMapRepository.class).findByIdAndIsDeletedFalse("r")).thenReturn(Optional.of(root));
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("owner", "x", List.of()));
+    }
+
+    @AfterEach void cleanup() { SecurityContextHolder.clearContext(); RoadmapContext.clear(); }
+
+    @SuppressWarnings("unchecked")
+    <T> T mocked(Class<T> type) { return (T) mocks.computeIfAbsent(type, key -> mock((Class<Object>) key)); }
+
+    /** Builds a service through its all-fields constructor, mocking every collaborator not supplied. */
+    @SuppressWarnings("unchecked")
+    <T> T build(Class<T> type, Object... real) throws Exception {
+        Constructor<?> constructor = Arrays.stream(type.getDeclaredConstructors())
+                .max(Comparator.comparingInt(Constructor::getParameterCount)).orElseThrow();
+        constructor.setAccessible(true);
+        Object[] args = Arrays.stream(constructor.getParameterTypes()).map(parameter -> Arrays.stream(real)
+                .filter(parameter::isInstance).findFirst().orElseGet(() -> mocked((Class<Object>) parameter))).toArray();
+        return (T) constructor.newInstance(args);
+    }
+
+    static void failsWith(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, String code) {
+        assertThatThrownBy(call).satisfies(error -> assertThat(
+                String.valueOf(error.getClass().getMethod("getErrorCode").invoke(error))).isEqualTo(code));
+    }
+
+    @Test void f1CommentsOnAnEditorAddedNodeAreRejected() throws Exception {
+        var service = build(RoadmapInteractionService.class);
+        failsWith(() -> service.createNodeComment("r", "added", new CreateCommentRequest("hi", null)), "NODE_NOT_EXISTED");
+        failsWith(() -> service.getNodeComments("r", "added", 1, 10), "NODE_NOT_EXISTED");
+    }
+
+    @Test void f2QuizServiceRejectsAnEditorAddedNodeOnCreateUpdateAndClassCreation() throws Exception {
+        var quizzes = build(QuizServiceImpl.class);
+        var creation = build(ClassActivityCreationService.class, quizzes);
+        var allocation = ClassRoadmapAllocation.builder().id("a").classId("c").roadmapId("r").build();
+        when(mocked(ClassRoadmapAllocationService.class).requireTeacherAllocation("a", "owner")).thenReturn(allocation);
+        when(mocked(com.techmap.roadmap.service.impl.RoadmapVersionService.class).getCurrent("r"))
+                .thenReturn(RoadmapPublishedResponse.builder().roadmapId("r").nodes(List.of(old, added)).build());
+        failsWith(() -> creation.createAndPlace("c", "a", new CreateClassActivityRequest("req",
+                RoadmapActivityAttachment.AssetType.QUIZ, "added", "Quiz", null, null, 10, 1), "owner"), "QUIZ_NODE_NOT_FOUND");
+
+        var existing = Quiz.builder().title("t").teacherId("owner").roadmapId("r").nodeId("added").build();
+        when(mocked(QuizRepository.class).findByIdAndNotDeleted("q")).thenReturn(Optional.of(existing));
+        when(mocked(RoadmapAssetMutationGuard.class).isMutable(any(), eq("q"))).thenReturn(true);
+        failsWith(() -> quizzes.updateQuiz("q", new UpdateQuizRequest(), "owner"), "QUIZ_NODE_NOT_FOUND");
+        verify(mocked(QuizRepository.class), never()).save(any());
+    }
+
+    @Test void f2LearnerReadWithRoadmapIdUsesPublishedAndAcceptsTheNode() throws Exception {
+        var quizzes = build(QuizServiceImpl.class);
+        root.setPermissions(List.of(RoadMapAccessPermission.builder().userId("learner").permission(ERoadMapPermission.VIEW).build()));
+        when(mocked(RoadMapRepository.class).findByPermissions_UserIdAndIsDeletedFalse("learner")).thenReturn(List.of(root));
+        when(mocked(com.techmap.roadmap.service.impl.RoadmapVersionService.class).getCurrent("r"))
+                .thenReturn(RoadmapPublishedResponse.builder().roadmapId("r").nodes(List.of(added)).attachments(List.of()).build());
+        assertThat(quizzes.getVisibleQuizzesByNode("added", "learner", "r", null, null)).isEmpty();
+        // Same call without a roadmapId still resolves the node against RoadMap.
+        failsWith(() -> quizzes.getVisibleQuizzesByNode("added", "learner"), "QUIZ_NODE_NOT_FOUND");
+    }
+
+    @Test @SuppressWarnings("unchecked")
+    void f3FirstVisitSeedsOnlyCurrentRoadmapNodesAndOnlyTheUnusedEndpointRejectsTheNewNode() throws Exception {
+        var service = build(RoadmapService.class);
+        var statuses = mocked(RoadmapUserNodeStatusRepository.class);
+        when(mocked(RoadmapMapper.class).toRoadmapDetailResponse(root)).thenReturn(new RoadmapDetailResponse());
+        RoadmapContext.setRoadmap(root);
+        RoadmapContext.setPermissionContext(ERoadMapPermission.OWNER);
+        service.getRoadmapById("r");
+        var seeded = ArgumentCaptor.forClass(Iterable.class);
+        verify(statuses).saveAll(seeded.capture());
+        assertThat((Iterable<NodeProgressTracking>) seeded.getValue()).extracting(NodeProgressTracking::getNodeId).containsExactly("old");
+
+        var statusRequest = new NodeStatusRequest();
+        org.springframework.test.util.ReflectionTestUtils.setField(statusRequest, "nodeId", "added");
+        org.springframework.test.util.ReflectionTestUtils.setField(statusRequest, "status", ENodeStatus.IN_PROGRESS);
+        failsWith(() -> service.updateStatusOfNode("r", statusRequest), "NODE_NOT_EXISTED");
+
+        // The endpoint the UI calls upserts instead, without checking any node list.
+        var tracking = build(NodeProgressTrackingService.class);
+        var request = new NodeTrackingUpdateRequest();
+        request.setNodeId("added");
+        request.setStatus(ENodeStatus.IN_PROGRESS);
+        assertThat(tracking.updateTracking("r", "owner", request)).isTrue();
+        verify(statuses).save(argThat(saved -> "added".equals(saved.getNodeId())));
+    }
+
+    @Test void f3TrackingListOnlyContainsStoredRecordsNotEveryNode() throws Exception {
+        var tracking = build(NodeProgressTrackingService.class);
+        when(mocked(RoadmapUserNodeStatusRepository.class).findAllByUserIdAndRoadmapIdAndAllocationIdIsNull("owner", "r"))
+                .thenReturn(List.of());
+        assertThat(tracking.getTracking("r", "owner", null).getNodeTrackingStatus()).isEmpty();
+    }
+
+    @Test void f4OwnerCatalogPreviewAndProgressFollowTheStaleRoadmapNotDraftOrPublished() throws Exception {
+        root.setNodes(new ArrayList<>());
+        var enricher = build(RoadmapCatalogEnricher.class);
+        var published = RoadmapPublishedCurrent.builder().roadmapId("r").nodes(List.of(added)).edges(List.of()).build();
+        var response = new RoadmapResponse();
+        enricher.enrich(List.of(root), List.of(response), Map.of("r", published), "owner", RoadmapCatalogEnricher.Source.OWNER);
+        assertThat(response.getPreview().getNodes()).isEmpty();
+        assertThat(response.getProgress().getTotal()).isZero();
+
+        var viewer = new RoadmapResponse();
+        enricher.enrich(List.of(root), List.of(viewer), Map.of("r", published), "viewer", RoadmapCatalogEnricher.Source.BY_PERMISSION);
+        assertThat(viewer.getPreview().getNodes()).singleElement();
+        assertThat(viewer.getProgress().getTotal()).isEqualTo(1);
+    }
+}
