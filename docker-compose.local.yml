@@ -39,6 +39,8 @@ services:
       POSTGRES_AI_SCHEMA: ai
       PGVECTOR_SCHEMA: ai
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://host.docker.internal:8080/realms/tech_map/protocol/openid-connect/certs
     depends_on:
       ai-db:
         condition: service_healthy

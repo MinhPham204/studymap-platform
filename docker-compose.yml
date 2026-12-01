@@ -280,14 +280,23 @@ services:
   roadmap-ai-service:
     build: ./roadmap-ai-service
     container_name: roadmap-ai-service
+    # Loopback only: other machines go through the gateway, containers use the service name.
     ports:
-      - "8085:8085"
+      - "127.0.0.1:8085:8085"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - ./roadmap-ai-service/.env
     environment:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - ROADMAP_AI_SERVICE_URL=http://roadmap-ai-service:8085/ai
+      # The AI service verifies tokens itself; keep these identical to the api-gateway values below.
+      - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
+      - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
+      # Credit debits and refunds for AI tasks go to payment-service with the shared internal key.
+      - PAYMENT_REST_URL=http://payment-service:8087/payment
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - POSTGRES_URL=jdbc:postgresql://memap-postgres:5432/profile-db
       - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
