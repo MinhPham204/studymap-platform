@@ -47,12 +47,13 @@ services:
   payment-service:
     environment:
       MONGO_URI: mongodb://mongodb:27017/payment?replicaSet=rs0&directConnection=true
+      PAYMENT_PREMIUM_CREDITS_PER_PERIOD: ${PAYMENT_PREMIUM_CREDITS_PER_PERIOD:-1000}
     depends_on:
       mongodb:
         condition: service_healthy
   notification-service:
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/notification_service?replicaSet=rs0&directConnection=true
+      MONGODB_URI: mongodb://mongodb:27017/notification-db?replicaSet=rs0&directConnection=true
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:

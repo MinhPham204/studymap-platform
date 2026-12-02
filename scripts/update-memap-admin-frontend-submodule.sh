@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run in a clean CI checkout. Does not check out or edit MeMap Admin Frontend's working tree.
+# Run in a clean CI checkout. Does not check out or edit StudyMap Admin Frontend's working tree.
 set -euo pipefail
 
 : "${TARGET_BRANCH:?Set TARGET_BRANCH to the StudyMap branch to update}"
@@ -28,14 +28,14 @@ fi
 current_sha=$(git rev-parse HEAD:memap-admin-frontend)
 latest_sha=$(git ls-remote --exit-code --heads "$submodule_url" refs/heads/main | awk '{print $1}')
 if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
-  echo "Could not resolve exactly one MeMap Admin Frontend main commit." >&2
+  echo "Could not resolve exactly one StudyMap Admin Frontend main commit." >&2
   exit 1
 fi
 
 if [[ "$current_sha" == "$latest_sha" ]]; then
-  echo "MeMap Admin Frontend is already current: $latest_sha"
+  echo "StudyMap Admin Frontend is already current: $latest_sha"
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-    printf 'MeMap Admin Frontend main is already current: `%s`. No commit created.\n' "$latest_sha" >> "$GITHUB_STEP_SUMMARY"
+    printf 'StudyMap Admin Frontend main is already current: `%s`. No commit created.\n' "$latest_sha" >> "$GITHUB_STEP_SUMMARY"
   fi
   exit 0
 fi
@@ -55,6 +55,6 @@ git -c user.name='github-actions[bot]' \
 git push origin "HEAD:refs/heads/$TARGET_BRANCH"
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  printf 'Updated MeMap Admin Frontend main: `%s` → `%s` on StudyMap `%s`.\n' \
+  printf 'Updated StudyMap Admin Frontend main: `%s` → `%s` on StudyMap `%s`.\n' \
     "$current_sha" "$latest_sha" "$TARGET_BRANCH" >> "$GITHUB_STEP_SUMMARY"
 fi
