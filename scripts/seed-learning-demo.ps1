@@ -15,7 +15,7 @@ $taskMongoInspection = docker inspect $MongoContainer | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'MongoDB container not found.' }
 if ($DockerNetwork -notin $taskMongoInspection[0].NetworkSettings.Networks.PSObject.Properties.Name) {
     docker network connect $DockerNetwork $MongoContainer
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to attach MongoDB to the MeMap network.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to attach MongoDB to the StudyMap network.' }
 }
 function ConvertTo-SqlLiteral([string]$Value) { return "'" + $Value.Replace("'", "''") + "'" }
 $taskStudentSql = ConvertTo-SqlLiteral $StudentId.ToString()
