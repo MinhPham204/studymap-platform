@@ -31,7 +31,7 @@ flowchart TB
     Gateway --> Payment[Payment :8087]
     Gateway --> Storage[Storage :8088]
     User <-->|WebSocket / Y.js| Hocuspocus[Hocuspocus :1234]
-    Profile --> Postgres[(memap-postgres / profile-db)]
+    Profile --> Postgres[(memap-postgres / profile_service)]
     AI --> Postgres
     Roadmap --> Mongo[(memap-mongo)]
     AI --> Mongo
@@ -53,9 +53,9 @@ Ports below are host HTTP/WebSocket ports unless otherwise stated. Framework ver
 | Service / directory | Port | Stack | Persistence |
 | --- | --- | --- | --- |
 | `api-gateway` | 8090 | Java 21, Spring Boot 4.0.2, Spring Cloud Gateway MVC | None |
-| `profile-service` | 8082 | Java 21, Spring Boot 3.5.4 | PostgreSQL `profile-db`, Redis |
+| `profile-service` | 8082 | Java 21, Spring Boot 3.5.4 | PostgreSQL `profile_service`, Redis |
 | `roadmap-service` | 8083; gRPC 9083 | Java 21, Spring Boot 3.5.4 | MongoDB `roadmap-db`, Redis |
-| `roadmap-ai-service` | 8085 | Java 21, Spring Boot 3.4.11, Spring AI 1.1.0 | MongoDB `roadmap-ai-db`, PostgreSQL `profile-db`, Redis |
+| `roadmap-ai-service` | 8085 | Java 21, Spring Boot 3.4.11, Spring AI 1.1.0 | MongoDB `roadmap-ai-db`, PostgreSQL `profile_service`, Redis |
 | `notification-serice` | 8091 | Java 21, Spring Boot 3.5.4 | MongoDB `notification-db`, Redis |
 | `payment-service` | 8087 | Java 21, Spring Boot 3.5.4 | MongoDB `payment-db`, Redis |
 | `storage-service` | 8088 | Java 21, Spring Boot 3.5.10 | MongoDB `storage-db`, MinIO; local filesystem backend also available |
@@ -71,7 +71,7 @@ The notification Compose service is named `notification-service`; its existing r
 | Compose service | Container / image | Host port -> container port | Data |
 | --- | --- | --- | --- |
 | `mongodb` | `memap-mongo`, `mongo:7` | `127.0.0.1:27017` -> 27017 | `roadmap-db`, `roadmap-ai-db`, `notification-db`, `payment-db`, `storage-db` |
-| `profile-db` | `memap-postgres`, `pgvector/pgvector:pg17` | `127.0.0.1:5433` -> 5432 | PostgreSQL database `profile-db` |
+| `profile-db` | `memap-postgres`, `pgvector/pgvector:pg17` | `127.0.0.1:5433` -> 5432 | PostgreSQL database `profile_service` |
 | `redis` | `redis:6.0` | 6382 -> 6379 | Cache, streams, Pub/Sub |
 | `rabbitmq` | `rabbitmq:4.1.6-management-alpine` | 5672; management 15672 | AMQP messages |
 | `minio` | `pgsty/silo:RELEASE.2026-10-26T00-00-00Z` | 9000; console 9001 | S3-compatible object storage |
@@ -79,7 +79,7 @@ The notification Compose service is named `notification-service`; its existing r
 
 The MongoDB names above are configured application databases, all inside **one** MongoDB container. MongoDB materializes a database when collections/data are created; an empty configured database may not appear in `show dbs`. MongoDB also has system databases such as `admin`, `config`, and `local`.
 
-Profile and Roadmap AI share **one PostgreSQL database**, `profile-db`:
+Profile and Roadmap AI share **one PostgreSQL database**, `profile_service`:
 
 - Profile owns `public.users` and `public.invitation`.
 - AI uses `ai.chat_sessions`, `ai.chat_messages`, and `ai.vector_store`.
@@ -242,7 +242,7 @@ These files describe application structures; they are not data backups. Spring B
 
 | Database / objects | Definition |
 | --- | --- |
-| Profile tables in `profile-db` | [profile-db.sql](profile-service/src/main/resources/db/postgres/profile-db.sql) |
+| Profile tables in `profile_service` | [profile-db.sql](profile-service/src/main/resources/db/postgres/profile-db.sql) |
 | AI tables in schema `ai` | [ai-schema.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-schema.sql) |
 | Spring AI chat memory in `public` | [ai-chat-memory.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-chat-memory.sql) |
 | PostgreSQL ownership and initialization notes | [AI PostgreSQL README](roadmap-ai-service/src/main/resources/db/postgres/README.md) |

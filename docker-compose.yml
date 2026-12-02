@@ -83,7 +83,9 @@ services:
     env_file:
       - ./profile-service/.env
     environment:
-      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile-db
+      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile_service
+      - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
       - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
       - KEYCLOAK_REALM=${KEYCLOAK_REALM:-tech_map}
       - GATEWAY_URL=https://api.memap.id.vn
@@ -297,7 +299,7 @@ services:
       # Credit debits and refunds for AI tasks go to payment-service with the shared internal key.
       - PAYMENT_REST_URL=http://payment-service:8087/payment
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
-      - POSTGRES_URL=jdbc:postgresql://memap-postgres:5432/profile-db
+      - POSTGRES_URL=jdbc:postgresql://memap-postgres:5432/profile_service
       - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
       - MONGODB_URL=mongodb://mongodb:27017/roadmap-ai-db?directConnection=true
@@ -306,8 +308,8 @@ services:
       - RABBITMQ_HOST=rabbitmq
       - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
       - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
-      - POSTGRES_USERNAME=profile_user
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me-postgres-password}
+      - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
       - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
       - MONGODB_URL=mongodb://host.docker.internal:27017/roadmap_ai
