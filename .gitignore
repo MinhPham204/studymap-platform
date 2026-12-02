@@ -134,6 +134,8 @@ upload/
 
 # Local task notes
 /task_nguoi_c.md
+/BAO_CAO_BAO_VE_TRAN_DINH_VU.md
+/LOI_THOAI_VA_LUONG_TRAN_DINH_VU.md
 
 # Local Stripe sandbox credentials
 /.env.stripe.local
@@ -141,3 +143,15 @@ upload/
 # Dữ liệu mẫu và checklist kiểm thử cục bộ
 /artifacts/
 /TEST_C2_CLASS_DEADLINE.md
+
+# Ảnh bằng chứng kiểm thử trong OpenSpec: chỉ giữ ở local
+/openspec/changes/**/evidence*/**/*.png
+/openspec/changes/**/evidence*/**/*.jpg
+/openspec/changes/**/evidence*/**/*.jpeg
+/openspec/changes/**/evidence*/**/*.gif
+/openspec/changes/**/evidence*/**/*.webp
+/openspec/changes/**/R8-browser/**/*.png
+/openspec/changes/**/R8-browser/**/*.jpg
+/openspec/changes/**/R8-browser/**/*.jpeg
+/openspec/changes/**/R8-browser/**/*.gif
+/openspec/changes/**/R8-browser/**/*.webp

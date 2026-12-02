@@ -28,26 +28,22 @@ services:
       - memap-network
   profile-service:
     environment:
-      POSTGRES_DATASOURCE_URL: jdbc:postgresql://memap-postgres:5432/profile-db
       GATEWAY_URL: http://localhost:8090
       KEYCLOAK_IDP_URL: http://keycloak:8080
       KEYCLOAK_REALM: tech_map
       KEYCLOAK_CLIENT_ID: memap-profile-service
       KEYCLOAK_CLIENT_SECRET: local-profile-service-secret
-      SECURITY_INTERNAL_API_KEY: change-me-internal-api-key
-      INTERNAL_API_KEY: change-me-internal-api-key
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
     depends_on:
       keycloak:
         condition: service_healthy
   roadmap-service:
     environment:
       GATEWAY_URL: http://localhost:8090
-      INTERNAL_API_KEY: change-me-internal-api-key
   notification-service:
     environment:
       GATEWAY_URL: http://localhost:8090
       PROFILE_SERVICE_URL: http://profile-service:8082/profile
-      INTERNAL_API_KEY: change-me-internal-api-key
   storage-service:
     environment:
       GATEWAY_URL: http://localhost:8090
@@ -57,12 +53,13 @@ services:
   roadmap-ai-service:
     environment:
       GATEWAY_URL: http://localhost:8090
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
   payment-service:
     env_file:
       - ./.env.stripe.local
     environment:
       GATEWAY_URL: http://localhost:8090
-      INTERNAL_API_KEY: change-me-internal-api-key
       # Issuer matches Keycloak's public hostname; JWK uses the Docker service name.
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
@@ -73,13 +70,11 @@ services:
     environment:
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
-      INTERNAL_API_KEY: change-me-internal-api-key
     depends_on:
       keycloak:
         condition: service_healthy
   hocuspocus-server:
     environment:
-      INTERNAL_API_KEY: change-me-internal-api-key
       PROFILE_SERVICE_URL: http://profile-service:8082/profile
     depends_on:
       profile-service:

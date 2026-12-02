@@ -35,6 +35,7 @@ Owner chính B; hỗ trợ A/A1 cho writer/CT-01; reviewer A và C cho quyền. 
 ## 5. Cutover và vận hành tương thích
 
 - [ ] 5.1 [B/B1 + A/A1] Bỏ trigger ingest của GENERATE trước lưu, chuyển mọi nguồn tác vụ sang commit nguồn; test generate thành công nhưng chưa lưu không tạo index, lưu sau generate tự có tác vụ, không thay response/frontend workflow hiện tại.
+  - 2026-11-28: change `secure-ai-service-access` (task 3.3) đã bỏ trigger ingest của GENERATE và có test; publisher/listener/queue legacy còn giữ. Phần còn lại của task này: nguồn tác vụ sau commit nguồn.
 - [ ] 5.2 [B/B1 + C/P0-C2] Thêm feature flags/config credentials/source URL và runbook staged rollout, drain/quarantine legacy, rollback, retry/replay; test cấu hình disabled không gọi provider và queue legacy không thể xóa index v2 sau cutover; không thay Hocuspocus writer hoặc thêm microservice.
 - [ ] 5.3 [B/B1] Thêm reconcile/backfill có dry-run, filter phạm vi, giới hạn và kiểm kê legacy vectors; test thiếu revision/raw HTML không được relabel giả, chạy lại không duplicate, không tự crawl link hoặc gọi provider toàn DB. Tài liệu nêu rõ cần phê duyệt riêng trước dữ liệu/provider thật.
 
