@@ -232,5 +232,8 @@
                 ],
     "resetPasswordAllowed":  false,
     "realm":  "tech_map",
+    "accessTokenLifespan":  18000,
+    "ssoSessionIdleTimeout":  604800,
+    "ssoSessionMaxLifespan":  604800,
     "registrationAllowed":  false
 }

@@ -91,3 +91,11 @@ Dùng shared components khi phù hợp, semantic light/dark variables trong `src
 ## Migration Plan
 
 Không cần migration Quiz hoặc thay đổi ID. `Option.imageUrl` là field optional; dữ liệu hiện có đọc tiếp được. Các file Illustration đang có giữ nguyên metadata, owner và reference; không xóa, không tạo lại file và không thu quota ngược. Bắt đầu áp entitlement cho các upload object phát sinh sau khi rollout; API Payment và loại quota không đổi. Rollback frontend có thể quay về editor cũ; backend giữ tương thích response option thiếu `imageUrl` và các API ghi cũ, nhưng các API đó vẫn phải chặn mutation Quiz đã dùng.
+
+### 8. Follow-up: quyền ảnh theo learning context và kết quả
+
+Với attempt có allocation, Roadmap Service xác minh learner bằng `attempt.allocationId`, `attempt.roadmapId` và `attempt.roadmapVersionId`. Quiz class-only được tạo với `quiz.roadmapId = null`, nên không dùng trường này làm căn cứ từ chối. Trước khi cho phép, vẫn yêu cầu attempt thuộc caller, `attempt.assetId` khớp Quiz trong attempt, allocation/version lịch sử hợp lệ và file nằm trong question/option snapshot. Không thay đổi quyền của personal, shared, public hoặc quiz gắn roadmap.
+
+Kết quả chỉ trả ảnh sau khi attempt đã submit. Mapper lấy question image, ảnh option đã chọn và ảnh option đúng từ question/option trong attempt answer snapshot. Frontend dùng `useAuthenticatedImage` với `attemptId` kết quả để tải từng file; endpoint Storage tiếp tục xác minh file thuộc snapshot. Response của attempt chưa submit không nhận thêm ảnh hoặc đáp án đúng.
+
+Các gRPC client tiếp tục dùng channel/stub và deadline hiện tại. RPC chờ channel ready trong chính deadline đó; không thêm retry loop, channel manager hay dependency Compose tạo vòng. Nếu Storage không xác minh được quyền do Roadmap RPC lỗi, Storage trả service unavailable; khi Roadmap trả lời xác minh nhưng từ chối thì Storage trả forbidden. Cả hai trường hợp đều không trả bytes. Không thay resolver khi probe RPC thật xác nhận hai service đang trả lời và chưa có bằng chứng resolver là nguyên nhân.

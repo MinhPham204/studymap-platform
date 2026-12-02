@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-29
+goal: Cho phép quản lý Former Students và lưu trữ lớp mà vẫn thu hồi đúng quyền
+  class/allocation/learning; bảo toàn hồ sơ và ngăn xóa không an toàn.

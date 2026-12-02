@@ -107,10 +107,12 @@ upload/
 **/CLAUDE.local.md
 **/AGENTS.md
 !/AGENTS.md
+/AGENT.md
 **/GEMINI.md
 **/.claude-*
 **/skills-lock.json
 **/skills-lock
+**/.codegraph/
 
 ### Misc ###
 **/.kilocode
@@ -132,6 +134,9 @@ upload/
 
 # Local task notes
 /task_nguoi_c.md
+
+# Local Stripe sandbox credentials
+/.env.stripe.local
 
 # Dữ liệu mẫu và checklist kiểm thử cục bộ
 /artifacts/

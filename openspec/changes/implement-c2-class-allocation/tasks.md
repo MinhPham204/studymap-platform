@@ -2,7 +2,7 @@
 
 Tasks 1.1–1.2 are independent work authorized by the owner using C1 alone. For allocation/version/learning integration, the published-version provider from A2 and allocation/version-aware learning contract from B2 must be available, or expanding into those areas must be authorized. See design.md, Dependency gate. No task is complete merely because these planning files exist.
 
-> **Scope update (2026-10-29):** For new C2 work, allocation identity is `roadmapId` and current Published content; do not add version pin/switch requirements. Existing version-bound records are legacy read-compatible evidence only. Version-specific acceptance criteria in the C2 spec and proposal have been replaced; C2 group, membership, deadline and announcement scope remains governed by this change and its OPEN business decisions.
+> **Scope update (2026-11-29):** The final Classes contract keeps group APIs/data and old group-targeted allocation audiences for compatibility, but new allocations from Class Workspace target the whole class. Groups, Announcements, Learning Requirements configuration and Class Activity Log are hidden/deferred in that workspace. Whole-class UI work is tracked in `finalize-classes-workspace`; persistent membership/lifecycle work is tracked in `manage-class-membership-and-lifecycle`. Allocation identity remains `roadmapId` + current Published; do not add version pin/switch requirements. Existing version-bound records remain legacy read-compatible evidence.
 
 ## 1. Class groups
 
@@ -13,7 +13,7 @@ Tasks 1.1–1.2 are independent work authorized by the owner using C1 alone. For
 
 - [x] 2.1 Extend the class allocation API to group-targeted allocations and approved Quiz/Flashcard/Assignment content with completion requirements; use `roadmapId` and current Published content, document the A/B contract, and test rejection of Draft/unpublished/inaccessible sources and mismatched roadmap/content IDs.
 - [x] 2.2 Superseded by the 2026-10-29 product contract: do not implement or expose allocation version switching for new flows. Preserve any existing `roadmapVersionId` as legacy read-only evidence; new allocations read current Published content by `roadmapId`.
-- [ ] 2.3 Connect Published-content selection, allocation list/detail and class UI without a version picker or switch action; pass interaction tests for several roadmaps, group targeting, source selection and failed API requests, and document the teacher/student flow.
+- [ ] 2.3 Connect Published-content selection and allocation list/detail to the Class Workspace without a version picker or group selector; pass interaction tests for several roadmaps, whole-class audience, legacy group display, source selection and failed API requests, and document the teacher/student flow. Keep unchecked until the remaining source-selection acceptance and C2 reviewer sign-off pass.
 
 ## 3. Schedules and learner integration
 
@@ -54,3 +54,13 @@ Theo yêu cầu người dùng, tiếp tục phần mở roadmap của task 2.3 
 Task 2.3 giữ unchecked vì các tiêu chí group targeting/source selection rộng hơn chưa được nghiệm thu trong sửa lỗi này. Không đánh dấu các task C2 khác, tự push hoặc archive. Theo ràng buộc người dùng, kiểm thử dùng container hiện có, không tạo container phụ.
 
 Sửa tiếp tab Flashcard cho student theo phần nội dung của task 2.1/2.3: lấy các bộ thuộc Published/placement của roadmap đã giao, bao gồm snapshot lớp cũ, mang classId/allocationId vào dòng và phiên học; tách tiến độ và kiểm tra thu hồi membership. Bằng chứng và hợp đồng ở `roadmap-service/docs/ALLOCATED_FLASHCARDS.md`. Các task tổng giữ unchecked; không tự chọn quy tắc kế thừa dữ liệu học lịch sử hoặc công thức C3.
+
+### Quiz placement lifecycle — xác nhận 30/11/2026
+
+Owner C, reviewer B; tích hợp Quiz Attempt thuộc B. Phạm vi: repo tổng/OpenSpec, docs, roadmap-service, memap-frontend. Không mở rộng sang evaluator unlock mới; phần đó cần change/duyệt riêng nếu được yêu cầu.
+
+- [x] 7.1 Sửa lỗi 500 có bằng chứng: map `AppException` của `ClassActivityPlacementController` qua exception advice hiện có; giữ Publish/visible eligibility, trả error nghiệp vụ cho asset chưa duyệt; unit-test advice binding cùng status và error envelope.
+- [x] 7.2 Thêm DELETE soft remove với kiểm tra class/allocation/node/Quiz, event outbox, idempotency, giữ dữ liệu gốc và restore đúng placement ID/logicalActivityId khi gán lại; kiểm thử remove/repeat, isolation và không tạo duplicate.
+- [x] 7.3 Tách quyền start attempt mới khỏi continue/submit attempt hiện có sau inactive; kiểm thử start bị chặn, resume và submit/grade attempt đã có, không reset answer/history.
+- [x] 7.4 Thêm Quiz action menu và modal xác nhận vào Class Activity Placement UI; giữ loading/error/success, cập nhật cục bộ, kiểm thử accessibility và không ảnh hưởng các item khác.
+- [ ] 7.5 Chốt completion/unlock khi Quiz placement inactive/reactivated. Hiện chưa tìm thấy evaluator unlock activity-based trong code; theo xác nhận 30/11/2026, không tạo evaluator mới trong task này và để mục này mở cho phần C3 nếu cần.

@@ -25,6 +25,10 @@ Quiz mở từ Content Library hiện đi qua trang preview, trong khi QuizQuest
 - `reusable-learning-content`: thống nhất phiên sửa Quiz, Save/Cancel, lưu không dở, ngữ cảnh điều hướng, copy-on-save khi Quiz đã được dùng và hỗ trợ Illustration đáp án.
 - `learning-file-access`: cấp quyền đọc Illustration Quiz/option qua attempt được xác thực và bảo vệ file còn được Quiz hoặc attempt snapshot tham chiếu khỏi bị xóa.
 
+### Follow-up: bảo toàn quyền ảnh trong mọi loại Quiz attempt
+
+Change này cũng xử lý hai khoảng trống đã xác minh trong luồng Illustration: class-only Quiz dùng roadmap context từ allocation đã lưu trên attempt; kết quả đã nộp trả và tải ảnh từ attempt snapshot. Gọi gRPC dùng readiness chờ có giới hạn bởi deadline hiện hữu; lỗi không xác minh được quyền được thể hiện là service unavailable, vẫn fail-closed.
+
 ## Impact
 
 - **Owner:** A / A4, Phase 2, F04–F05. Theo yêu cầu của chủ dự án, không chỉ định B/C review.
