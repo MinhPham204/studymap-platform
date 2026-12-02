@@ -57,8 +57,16 @@ services:
     environment:
       GATEWAY_URL: http://localhost:8090
       MONGODB_URL: mongodb://mongodb:27017/roadmap_ai?directConnection=true
+      POSTGRES_URL: jdbc:postgresql://ai-db:5432/roadmap_ai
+      POSTGRES_USERNAME: roadmap_ai
+      POSTGRES_PASSWORD: ${LOCAL_AI_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD or LOCAL_AI_PASSWORD}}
+      POSTGRES_AI_SCHEMA: ai
+      PGVECTOR_SCHEMA: ai
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs
+    depends_on:
+      ai-db:
+        condition: service_healthy
   payment-service:
     env_file:
       - ./.env.stripe.local
@@ -95,6 +103,26 @@ services:
     restart: unless-stopped
     networks:
       - memap-network
+  ai-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: roadmap_ai
+      POSTGRES_USER: roadmap_ai
+      POSTGRES_PASSWORD: ${LOCAL_AI_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD or LOCAL_AI_PASSWORD}}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - ai-postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-ai-db.sql:/docker-entrypoint-initdb.d/01-ai.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roadmap_ai -d roadmap_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - memap-network
 
 volumes:
   keycloak-dev-data:
+  ai-postgres-data:
