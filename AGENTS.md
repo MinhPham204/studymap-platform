@@ -29,6 +29,14 @@
 - Theo cấu trúc, mapper, API response và lỗi của service bị sửa. Không áp đặt MapStruct, manual mapping, Flyway, `/api/v1/` hay Clean Architecture lên mọi service.
 - Service sở hữu dữ liệu của mình; tích hợp mới dùng API/sự kiện đã thống nhất. Không mở rộng truy cập DB chéo. Các luồng legacy/Hocuspocus hiện có cần chuyển đổi riêng, không tự xóa trong task khác.
 
+## Giao diện và chuyển động
+
+- Dùng animation **Directional Slide** khi chuyển tab.
+- Dùng animation **Fade Through** khi chuyển trang.
+- Dùng animation **Origin-based Scale** khi mở modal.
+- Component có đổ bóng cần có trạng thái hover phù hợp.
+- Các vùng expand/collapse, đặc biệt outline, cần trượt lên/xuống mượt khi mở và đóng; tôn trọng reduced motion.
+
 ## Code Reuse và bảo vệ code hiện có
 
 ### 1. Bắt buộc khảo sát trước khi viết code
