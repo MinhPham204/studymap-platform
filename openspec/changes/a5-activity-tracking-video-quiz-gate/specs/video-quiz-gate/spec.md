@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cho giáo viên gắn video đo được với Quiz cụ thể và bảo đảm người học đạt độ phủ của từng video trước khi backend cho tạo Quiz Attempt, trong lớp hoặc scope tự học.
+Cho giáo viên gắn video đo được với Quiz cụ thể và bảo đảm từng video đã hoàn thành tuần tự ít nhất 80% trước khi backend cho tạo Quiz Attempt, trong lớp hoặc scope tự học.
 
 ## ADDED Requirements
 
@@ -21,15 +21,15 @@ Người có quyền cấu hình Quiz MUST chọn tường minh các `resourceId
 - **WHEN** giáo viên chọn video YouTube/iframe/URL ngoài không đo được, tài nguyên đã gỡ, hoặc `resourceId` của roadmap khác
 - **THEN** backend từ chối cấu hình và trả lý do cụ thể
 
-### Requirement: Từng video đạt ít nhất hai phần ba
-Với Quiz có gate, backend MUST yêu cầu độ phủ duy nhất của từng video đã chọn đạt tỷ lệ `coveredMillis * 3 >= durationMillis * 2` trên đúng snapshot. Hai giá trị dùng millisecond nguyên từ duration server và hợp các interval đã xem. Backend MUST NOT cộng độ phủ của các video với nhau hoặc làm tròn tỷ lệ trước khi so ngưỡng.
+### Requirement: Từng video hoàn tất frontier 80 phần trăm
+Với Quiz có gate, backend MUST yêu cầu `ResourceStudyState.completedAt` của từng video đã chọn trong đúng scope/revision. Backend MUST chỉ tự ghi `completedAt` khi `maxWatchedMillis * 5 >= durationMillis * 4` với duration server hợp lệ; video event intervals MUST NOT được dùng để tính progress hoặc gate. Phép so sánh MUST tránh overflow và không làm tròn tỷ lệ.
 
 #### Scenario: Dưới, đúng và trên ngưỡng
-- **WHEN** một video dài 90000 ms có độ phủ lần lượt dưới 60000, đúng 60000 và trên 60000 ms
-- **THEN** chỉ hai trường hợp sau đạt điều kiện của video đó
+- **WHEN** một video dài 9000 ms có frontier lần lượt 7199, 7200 và 7201 ms
+- **THEN** chỉ hai trường hợp sau được backend đánh dấu Completed
 
 #### Scenario: Nhiều video
-- **WHEN** Quiz yêu cầu hai video và chỉ một video đạt 2/3
+- **WHEN** Quiz yêu cầu hai video và chỉ một video Completed
 - **THEN** Quiz vẫn bị chặn, bất kể tổng thời lượng đã xem của cả hai video
 
 #### Scenario: Optional và nội dung đã đổi
@@ -44,7 +44,7 @@ Mọi API có thể tạo Quiz Attempt MUST resolve gate từ Quiz và scope đ�
 - **THEN** backend trả lỗi nghiệp vụ cùng danh sách video còn thiếu và không tạo attempt
 
 #### Scenario: Đủ điều kiện
-- **WHEN** mọi video yêu cầu đã đạt 2/3 trong đúng scope và snapshot
+- **WHEN** mọi video yêu cầu đã Completed trong đúng scope và snapshot
 - **THEN** backend cho bắt đầu Quiz theo các điều kiện Quiz hiện hữu
 
 #### Scenario: Scope tự học

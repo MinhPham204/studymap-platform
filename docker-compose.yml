@@ -83,7 +83,7 @@ services:
     env_file:
       - ./profile-service/.env
     environment:
-      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile_service
+      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile-db
       - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
       - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
@@ -144,7 +144,7 @@ services:
       spring-boot-admin-server:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health/liveness" ]
       interval: 30s
       timeout: 40s
       retries: 5

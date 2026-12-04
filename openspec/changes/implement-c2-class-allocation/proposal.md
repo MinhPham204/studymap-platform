@@ -9,6 +9,7 @@ C1 provides private classes, but teachers cannot allocate the current Published 
 ## What Changes
 
 - Xác nhận chủ dự án ngày 09/11/2026: Publish/Đăng là duyệt nội dung thủ công; kết quả và deadline tách riêng theo từng vị trí (`logicalActivityId`) trong một allocation, kể cả khi dùng chung asset. Các lớp vẫn tách theo `allocationId`; lịch sử thiếu scope không tự được gán lại.
+- Xác nhận chủ dự án ngày 30/11/2026: Quiz placement riêng của class/node có vòng đời soft remove/reactivate; giữ Quiz và toàn bộ evidence. Attempt đang làm được tiếp tục nhưng placement inactive không cho bắt đầu lượt mới. Gán lại đúng allocation/node/Quiz khôi phục cùng placement ID để dùng lại lịch sử.
 
 - Manage class groups and validate members against the current class roster.
 - Allocate one or more roadmaps with current Published content and approved class/group learning content with start dates, deadlines and completion requirements.

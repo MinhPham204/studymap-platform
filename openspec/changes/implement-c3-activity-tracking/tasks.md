@@ -1,6 +1,6 @@
 # Tasks
 
-> **Đối chiếu 07/11/2026:** checkbox 2.1/3.2 phản ánh triển khai trên nhánh C3 cũ. D05/A5 mới thay điều kiện tài liệu bằng reader `reachedEndAt` + xác nhận hoặc `SELF_CONFIRMED` cho DOCX/link ngoài, thêm session/vị trí đọc, và giới hạn video gate vào nguồn HTML5 đo được. Không dùng các checkbox này để xác nhận mã đã tích hợp vào `TuanKit`; xem `a5-activity-tracking-video-quiz-gate` và task 4.1 nghiệm thu còn mở.
+> **Đối chiếu 29/11/2026:** checkbox 2.1/3.2 phản ánh hợp đồng/triển khai trên nhánh C3 cũ, không chứng nhận hành vi hiện tại. PDF đã được tách sang `pdf-learning-tracking`; `__node_content__` được tách sang `node-content-reading-tracking` với tự động hoàn thành theo weighted block coverage; DOCX/link ngoài vẫn dùng `SELF_CONFIRMED`. Không dùng checkbox cũ để xác nhận mã đã tích hợp vào checkout hiện tại; nghiệm thu C3 4.1 vẫn mở.
 
 Owner C/C3, F01/F03/F06; reviewer B và A/B cho hợp đồng dùng chung (được coi đã review theo người dùng). Repo `roadmap-service`, `memap-frontend`, repo tổng. Đầu vào: C2 và D01/D02/D04/D05/D11 đã chốt ngày 29/10/2026.
 
@@ -16,6 +16,7 @@ Owner C/C3, F01/F03/F06; reviewer B và A/B cho hợp đồng dùng chung (đư�
 
 - [x] 3.1 [C/C3] Tính tiến độ từ required Activities, highest quiz >=50, assignment submitted/rejected, optional và node trang trí/roadmap rỗng; test persistence, deadline/late, pending/reject và hai lớp PASS; ghi hợp đồng cho C4/C5.
 - [x] 3.2 [C/C3] Ghép UI cấu hình yêu cầu, reader/video/heartbeat, xác nhận tài liệu và tiến độ cá nhân/lớp; test quyền, timer, lỗi API và trạng thái pending/reject PASS; build/lint và TypeScript không thêm lỗi baseline.
+- [x] 3.3 [C/C3, A5] Reconcile server-side node Done from current Published content, required resource evidence, and required allocation activity evidence; persist scope/version, retain client-DONE guard, and hydrate persisted content confirmation when reopening the node.
 
 ## 4. Nghiệm thu tích hợp
 

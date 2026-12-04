@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-04
+goal: Triển khai Class Learning Progress Management có batch API,
+  Student/Node/Matrix views và read-only learner plan

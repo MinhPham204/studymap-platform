@@ -49,6 +49,13 @@ Bell inbox loading is tied to authenticated subject. It clears state on identity
 - Membership changes race with group edits -> validate on mutations and every access; stale group entries alone confer no permission.
 - Notification processing failure -> retain delivery evidence and exercise existing transport failure/retry behavior before acceptance.
 
+## Class Quiz placement lifecycle — confirmed 2026-11-30
+
+- The existing `/api/classes/{classId}/allocations/{allocationId}/activities` controller is excluded from the scoped `GlobalExceptionHandler`. Add it to that advice's controller scope so `AppException`/validation failures use the existing `ErrorCode` status and response envelope. Do not weaken the approved/manual asset gate: a non-visible Quiz that is not attached to current Published remains a 403 business rejection.
+- Soft remove uses `DELETE /api/classes/{classId}/allocations/{allocationId}/activities/{placementId}`. The backend checks teacher allocation ownership and exact class, placement, `scope=NODE`, and `assetType=QUIZ`; atomically marks only that placement inactive and appends one `PLACEMENT_REMOVED` outbox event. Repeating DELETE for the same inactive row succeeds without another event.
+- Existing placement `active` is also the learner inventory gate. Removal does not delete assets/results. Attempt lookup/submit remains tied to its stored allocation, logical activity and immutable snapshot; only new starts require an active matching placement. Inactive exact placement is restored in place on reassignment; its identity keeps the old attempt history scoped to that same learning position.
+- `learningInventory` filters inactive rows already, so learner activity lists and existing consumers of that inventory re-evaluate from the current active set. Repository audit did not find an activity-based node unlock evaluator; do not add a new unlock subsystem under this task. Keep this as an explicit follow-up if product acceptance requires automatic unlock recalculation.
+
 ## Migration Plan
 
 Use A1 current-Published and allocation-scoped evidence APIs before enabling C2's broader class allocation screens. Add collections and scoped indexes without fabricating allocations or result snapshots for historical results. Keep historical unscoped learning data accessible through its existing flow. Roll back C2 UI/API exposure while retaining stored allocation records and scoped evidence. Do not relabel old results as class-scoped during migration.
