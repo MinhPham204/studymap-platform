@@ -18,6 +18,12 @@ services:
       INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
       KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/tech_map
       KEYCLOAK_JWK_SET_URI: http://host.docker.internal:8080/realms/tech_map/protocol/openid-connect/certs
+  storage-service:
+    environment:
+      INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
+  notification-service:
+    environment:
+      INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
   payment-service:
     environment:
       INTERNAL_API_KEY: ${LOCAL_INTERNAL_API_KEY:?set LOCAL_INTERNAL_API_KEY in .env.local-runtime}
