@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-24
+goal: Save new manual or AI flashcard sets only after explicit Save; discard
+  leaves no asset.

@@ -7,10 +7,10 @@ Lưu bằng chứng học tài nguyên theo người học và đúng snapshot n
 ## ADDED Requirements
 
 ### Requirement: Trạng thái mở và hoàn thành độc lập
-Hệ thống MUST ghi `openedAt` đầu tiên khi học sinh mở nội dung được phép; `completedAt` đầu tiên MUST chỉ được ghi sau xác nhận hợp lệ hoặc đạt điều kiện video. Mở hoặc cuộn đến cuối MUST NOT tự hoàn thành tài nguyên.
+Hệ thống MUST ghi `openedAt` đầu tiên khi học sinh mở tài nguyên được phép; `completedAt` đầu tiên MUST chỉ được ghi sau xác nhận hợp lệ hoặc đạt điều kiện tracking của loại tài nguyên. PDF tuân theo `pdf-learning-tracking`; tài nguyên đặc biệt `__node_content__` tuân theo `node-content-reading-tracking` và không tạo session chỉ vì mở. Mở hoặc cuộn đến cuối MUST NOT tự hoàn thành tài nguyên nếu chưa đạt điều kiện tương ứng.
 
-#### Scenario: Mở tài liệu rồi xác nhận
-- **WHEN** học sinh mở PDF trong reader, đến cuối tài liệu rồi chủ động đánh dấu hoàn thành
+#### Scenario: Reader legacy xác nhận hoàn thành
+- **WHEN** học sinh dùng một reader tài nguyên ngoài PDF và `__node_content__`, đến cuối rồi chủ động xác nhận
 - **THEN** backend lưu `openedAt`, `reachedEndAt` và `completedAt` theo thứ tự, với loại bằng chứng `READER_VERIFIED`
 
 #### Scenario: Mở nhưng chưa hoàn thành
@@ -22,10 +22,10 @@ Hệ thống MUST ghi `openedAt` đầu tiên khi học sinh mở nội dung đ�
 - **THEN** backend từ chối và không ghi `completedAt`
 
 ### Requirement: Reader xác nhận đã đến cuối và lưu vị trí
-Với PDF và nội dung có reader trong app, backend MUST ghi `reachedEndAt` từ session reader hợp lệ và chỉ cho phép xác nhận hoàn thành sau đó. Reader MUST lưu `lastReadPosition` và khôi phục khi học sinh mở lại cùng revision.
+Với các reader tài nguyên legacy ngoài PDF và `__node_content__`, backend MUST ghi `reachedEndAt` từ session reader hợp lệ và chỉ cho phép xác nhận hoàn thành sau đó. Reader MUST lưu `lastReadPosition` và khôi phục khi học sinh mở lại cùng revision. PDF dùng page coverage tự động theo `pdf-learning-tracking`; node content dùng block coverage tự động theo `node-content-reading-tracking`.
 
-#### Scenario: Cuộn đến cuối nhưng chưa xác nhận
-- **WHEN** reader ghi đã đến cuối PDF nhưng học sinh chưa bấm Đánh dấu hoàn thành
+#### Scenario: Reader legacy đến cuối nhưng chưa xác nhận
+- **WHEN** reader legacy ghi đã đến cuối nhưng học sinh chưa xác nhận
 - **THEN** `reachedEndAt` có giá trị còn `completedAt` vẫn trống
 
 #### Scenario: Bỏ dở rồi học tiếp
@@ -70,20 +70,35 @@ Hệ thống MUST phân biệt evidence theo học sinh, allocation hoặc scope
 - **WHEN** học sinh bị thu hồi quyền lớp hoặc thay `allocationId`/`resourceId` trong request
 - **THEN** backend từ chối ghi evidence mới và không lộ evidence của học sinh khác
 
-### Requirement: Độ phủ video là hợp các đoạn đã phát
-Backend MUST tính độ phủ bằng hợp các khoảng video đã phát hợp lệ trên cùng snapshot, không cộng thời lượng của đoạn tua qua hoặc đoạn xem lặp. Client MUST NOT quyết định phần trăm hay trạng thái hoàn thành.
+### Requirement: Video tracking tuần tự
+Backend MUST lưu frontier `maxWatchedMillis` trong `ResourceStudyState`; giá trị MUST chỉ tăng khi pulse hợp lệ nối tiếp frontier hiện tại. Video event intervals MUST NOT được dùng để tính tiến độ hoặc completion. Mọi pulse MUST được xác thực bằng server clock, sequence/idempotency, trạng thái phát/visibility/buffering/seeking và mức tăng phù hợp với playback rate 1x. Client MUST NOT quyết định phần trăm hoặc completion.
 
 #### Scenario: Tua và xem lặp
-- **WHEN** học sinh tua qua đoạn chưa xem rồi xem lại một đoạn đã xem
-- **THEN** đoạn tua không được tính và đoạn lặp chỉ đóng góp một lần vào độ phủ
+- **WHEN** học sinh tua qua frontier hoặc xem lại đoạn đã xem
+- **THEN** seek/replay không làm frontier tăng; chỉ phát liên tục hợp lệ từ frontier có thể mở rộng frontier
 
 #### Scenario: Reload và gửi lại
-- **WHEN** trang tải lại hoặc một heartbeat được gửi lại/sai thứ tự
-- **THEN** tiến độ đã lưu được phục hồi và độ phủ không tăng trùng
+- **WHEN** trang tải lại hoặc heartbeat được retry/sai thứ tự
+- **THEN** frontier backend được phục hồi, retry idempotent và frontier không giảm hoặc tăng trùng
 
 #### Scenario: Video không đo được
 - **WHEN** nguồn video không có player hoặc thời lượng tin cậy để ghi đoạn phát
 - **THEN** hệ thống không ghi độ phủ giả và không đánh dấu video đạt gate
+
+### Requirement: Video hoàn thành tuần tự và có thể resume
+Backend MUST tự đánh dấu video Completed một lần khi frontier đạt ít nhất 80% duration server. Generic confirm/reached-end MUST NOT hoàn thành video. Evidence MUST trả `maxWatchedMillis` và `completedAt`; resume MUST bắt đầu từ frontier khi chưa Completed. Sau completion, player MUST cho seek tự do và ngừng heartbeat.
+
+#### Scenario: Ngưỡng completion
+- **WHEN** video dài 9000 ms nhận frontier 7199 ms rồi 7200 ms hợp lệ
+- **THEN** video chưa Completed ở 7199 ms và được backend hoàn thành ở 7200 ms
+
+#### Scenario: Seek trước và sau completion
+- **WHEN** người học tìm tới vị trí vượt frontier trước completion hoặc tua sau completion
+- **THEN** frontend trả vị trí hợp lệ trước completion; sau completion cho phép tua tự do
+
+#### Scenario: Không đi đường generic completion
+- **WHEN** client gọi `/complete` hoặc `/reached-end` cho video chưa đủ 80%
+- **THEN** backend không ghi `completedAt`
 
 ### Requirement: Thời gian học chủ động theo ngữ cảnh
 Hệ thống MUST ghi thời gian học chủ động của cả tài liệu và video theo người học, scope và node; chỉ tính khoảng tương tác hợp lệ hoặc phát video hợp lệ. Khoảng từ nhiều tab, nhiều ngữ cảnh, request lặp hoặc lúc không hoạt động MUST NOT được cộng đôi.

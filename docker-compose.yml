@@ -83,9 +83,9 @@ services:
     env_file:
       - ./profile-service/.env
     environment:
-      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://memap-postgres:5432/profile_service
       - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      - POSTGRES_DATASOURCE_URL=jdbc:postgresql://profile-db:5432/profile_service
       - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
       - KEYCLOAK_REALM=${KEYCLOAK_REALM:-tech_map}
       - GATEWAY_URL=https://api.memap.id.vn
@@ -128,12 +128,12 @@ services:
       - ROADMAP_SERVICE_URL=http://roadmap-service:8083/road-map
       - STORAGE_REST_URL=http://storage-service:8088/storage
       - PAYMENT_REST_URL=http://payment-service:8087/payment
-      - MONGODB_URL=mongodb://mongodb:27017/roadmap-db?directConnection=true
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
       - SPRING_RABBITMQ_HOST=rabbitmq
       - SPRING_RABBITMQ_PORT=5672
       - SPRING_RABBITMQ_USERNAME=${RABBITMQ_DEFAULT_USER:-admin}
       - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_DEFAULT_PASS:-admin}
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
     depends_on:
       mongodb:
         condition: service_healthy
@@ -144,7 +144,7 @@ services:
       spring-boot-admin-server:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health/liveness" ]
       interval: 30s
       timeout: 40s
       retries: 5
@@ -230,6 +230,9 @@ services:
       - RABBITMQ_PORT=5672
       - PAYMENT_SERVICE_URL=http://payment-service:8087/payment
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
+    # Keeps uploads when APP_STORAGE_BACKEND=local; without it they are lost on recreate.
+    volumes:
+      - storage-files:/data/storage/files
     depends_on:
       mongodb:
         condition: service_healthy
@@ -257,7 +260,7 @@ services:
     ports:
       - "1234:1234"
     environment:
-      - MONGODB_URL=mongodb://mongodb:27017/roadmap-db?directConnection=true
+      - MONGODB_URL=mongodb://mongodb:27017/roadmap_service?directConnection=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - HOCUSPOCUS_PORT=1234
@@ -299,7 +302,7 @@ services:
       # Credit debits and refunds for AI tasks go to payment-service with the shared internal key.
       - PAYMENT_REST_URL=http://payment-service:8087/payment
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
-      - POSTGRES_URL=jdbc:postgresql://memap-postgres:5432/profile_service
+      - POSTGRES_URL=jdbc:postgresql://profile-db:5432/profile_service
       - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
       - MONGODB_URL=mongodb://mongodb:27017/roadmap-ai-db?directConnection=true
@@ -308,8 +311,8 @@ services:
       - RABBITMQ_HOST=rabbitmq
       - N8N_GEN_ROADMAP_URL=http://n8n:5678/webhook/0afb778e-2c91-4b07-b46a-6d60c19ee967
       - N8N_CALLBACK_BASE_URL=http://roadmap-ai-service:8085/ai
-      - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      - POSTGRES_USERNAME=profile_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me-postgres-password}
       - POSTGRES_AI_SCHEMA=ai
       - PGVECTOR_SCHEMA=ai
       - MONGODB_URL=mongodb://host.docker.internal:27017/roadmap_ai
@@ -425,6 +428,9 @@ volumes:
     driver: local
 
   minio-data:
+    driver: local
+
+  storage-files:
     driver: local
 
   profile-postgres-data:

@@ -39,5 +39,32 @@ Ngày xác minh: 07/11/2026. Change: `a5-activity-tracking-video-quiz-gate`. Rep
 
 Do đó A5 đã có implementation đáng kể nhưng change chưa đủ điều kiện đánh dấu hoàn thành hoặc archive. Task 5.2 được đánh dấu x vì các lệnh đã chạy và kết quả/baseline đã cập nhật; dấu x không khẳng định các suite lỗi đã PASS. Review B/C và E2E vẫn để mở.
 
+## Cập nhật triển khai — 26/11/2026
+
+Phần dưới cập nhật riêng chính sách video theo quyết định mới trong D04. Các số liệu ngày 07/11 phía trên là lịch sử; video interval/2⁄3 trong phần đó không còn là contract hiện hành. PDF/D05 và phần D11 chưa chốt được giữ nguyên.
+
+- `roadmap-service`: video progress hiện lấy từ `ResourceStudyState.maxWatchedMillis`, pulse chỉ nối đúng frontier, dùng CAS, 1x và server clock; backend tự ghi `VIDEO_SEQUENTIAL`/`completedAt` ở 80%. Quiz gate kiểm tra cả `completedAt` và frontier đúng scope. Generic complete/reached-end không hoàn thành video. First pulse được tính từ segment phát để thời gian chờ bấm Play không bị tính là học.
+- `memap-frontend`: `TrackedVideoPlayer` phát native Storage URL thay vì tải Blob, xin media cookie trước khi phát, resume từ frontier, hạn chế seek trước completion, retry cùng event ID/sequence, dừng phát sau 30 giây không ACK, hidden pause/blur tiếp tục phát và dừng polling heartbeat sau completion. Có test UI tiếng Anh.
+- `storage-service`: endpoint cấp cookie HttpOnly, file-scoped, TTL ngắn; token HS256 có purpose/file claim được xác thực bằng secret cấu hình, chỉ cho phép ở GET `/access`. Mỗi Range request vẫn chạy authorization file hiện có. Credentialed CORS dùng allowlist tường minh khớp với Gateway (kể cả admin origin), không dùng wildcard; `MEDIA_COOKIE_SECURE` bật mặc định và compose dev override cho HTTP local. Tests kiểm tra token, cookie, resolver, CORS allowlist, Range 206/416 và từ chối media token ở API nghiệp vụ.
+- `docs/roadmap-service/API.md`, deployment, D04, Phase 3, acceptance và OpenSpec A5 đã được cập nhật sang sequential 80% và HTTP Range.
+
+| Xác minh cập nhật | Kết quả | Chi tiết |
+| --- | --- | --- |
+| Storage targeted tests | PASS | 14 tests, 0 failures/errors/skips: media token, resolver, explicit CORS allowlist, media-cookie endpoint và Range controller. |
+| Storage backend Range tests | PASS | `StorageRangeTest` 2/2 và `MinioStorageBackendTest` 11/11; xác nhận xử lý byte slice/offset trong unit test. |
+| Roadmap targeted tests | PASS | 30 tests, 0 failures/errors/skips: ResourceStudyService unit, QuizAttemptServiceImpl, hai start-route boundary 7199/7200/7201 và API gate errors. |
+| Frontend focused Vitest | PASS | 10 tests, 0 failures: player heartbeat/retry/timeout/seek/resume/visibility/unsupported source và Quiz gate UI. |
+| Frontend lint | PASS có cảnh báo | Full ESLint exit 0, 15 warnings, 0 errors; changed-file ESLint exit 0. |
+| Frontend type-check | FAIL | `npm.cmd run type-check` còn nhiều lỗi TypeScript ở các module khác; không còn diagnostic trong `TrackedVideoPlayer` hay resource-study client sau khi sửa kiểu `eventId`. |
+| Frontend production build | PASS | `npm.cmd run build` exit 0; existing unresolved Keycloak logo and large-chunk warnings remain. |
+| `roadmap-service` và `storage-service` compile | PASS | `mvnw.cmd -q -DskipTests compile` exit 0 ở cả hai repo. |
+| API Gateway test suite | PASS | `mvnw.cmd -q test` exit 0; cấu hình route `/storage/**` được nạp trong Spring context. Không thay đổi source Gateway. |
+| Runtime secret configuration | NOT SET | Workspace hiện không có `MEDIA_TOKEN_SECRET`; Compose dev yêu cầu secret này trước khi chạy Storage với media authentication. Không sinh hoặc ghi secret vào workspace trong task này. |
+| Mongo atomic/concurrency integration | NOT RUN | `A5_TEST_MONGO_URI` chưa được cấu hình; không kết nối hoặc ghi vào Mongo dùng chung. Test integration được giữ để chạy trên URI cô lập. |
+| MinIO/Gateway/browser media E2E | NOT RUN | `MINIO_IT_ENDPOINT` credentials chưa cấu hình và không có môi trường browser stack; do đó MinIO thật, CORS/cookie trong browser và luồng 206/416 qua Gateway chưa được chứng nhận E2E. |
+| OpenSpec validation | PASS | `openspec validate a5-activity-tracking-video-quiz-gate` hợp lệ; chưa archive. |
+
+Task 3.2 và 4.2 đã được xác minh bằng tests mục tiêu; tasks 2.3/2.5, 3.4, 5.1/5.2 vẫn mở vì còn kiểm thử Mongo atomic/concurrency, browser Range E2E, full type-check/build và review B/C. Không coi test unit hoặc Gateway context startup là E2E.
+
 
 

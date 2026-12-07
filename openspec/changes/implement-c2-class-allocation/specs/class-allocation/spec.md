@@ -47,7 +47,7 @@ Nội dung Quiz/Flashcard/Assignment tạo thủ công MUST dùng thao tác Publ
 - **THEN** hệ thống cho phép dùng nội dung mà không thêm bước Approve riêng
 
 ### Requirement: Class groups
-The system SHALL let only the class owner create, rename and delete groups and add or remove current class students. Group access SHALL require current class membership.
+The system SHALL preserve existing class groups and group-targeted allocations, and any existing group access SHALL require current class membership. New allocation flows in the Class Workspace SHALL target the whole class; group management and group selection are deferred from that workspace while their API, records and legacy authorization remain available.
 
 #### Scenario: Invalid member
 - **WHEN** the owner adds a student from a different class
@@ -58,7 +58,7 @@ The system SHALL let only the class owner create, rename and delete groups and a
 - **THEN** old group membership grants no access to that class's allocations
 
 ### Requirement: Current Published roadmap allocation
-The system SHALL let owners allocate a roadmap with current Published content to their class or a group. Each allocation SHALL expose stable `classId`, `allocationId` and `roadmapId` identifiers. New allocations MUST NOT pin a `roadmapVersionId`. Draft, unpublished, missing and unauthorized sources SHALL be rejected.
+The system SHALL let owners allocate a roadmap with current Published content to their whole class. Existing group-targeted allocations SHALL remain readable and retain their audience without conversion. Each allocation SHALL expose stable `classId`, `allocationId` and `roadmapId` identifiers. New allocations MUST NOT pin a `roadmapVersionId`. Draft, unpublished, missing and unauthorized sources SHALL be rejected.
 
 #### Scenario: Shared roadmap in two classes
 - **WHEN** a teacher allocates the same published roadmap to two classes
@@ -67,6 +67,14 @@ The system SHALL let owners allocate a roadmap with current Published content to
 #### Scenario: Multiple roadmaps
 - **WHEN** a class receives several published roadmaps
 - **THEN** students can distinguish and open each authorized allocation
+
+#### Scenario: New allocation audience
+- **WHEN** a teacher creates an allocation from the Class Workspace
+- **THEN** the whole class is the audience and no group selector is shown
+
+#### Scenario: Existing group allocation
+- **WHEN** a class already has a group-targeted allocation
+- **THEN** its group audience and access semantics remain unchanged, and it is not converted to whole-class
 
 #### Scenario: Publish after allocation
 - **WHEN** the roadmap owner publishes updated current Published content
@@ -111,3 +119,39 @@ Learner access SHALL be derived from authenticated identity, current class membe
 #### Scenario: ID substitution
 - **WHEN** an outsider substitutes a class, group or allocation ID
 - **THEN** private reads and writes are denied and existing data is unchanged
+
+### Requirement: Class-only node Quiz placement eligibility
+Giáo viên MUST chỉ gán Quiz thuộc quyền sở hữu và đã được duyệt theo Publish/Đăng hoặc đã thuộc Published hiện hành. Lỗi nghiệp vụ từ API placement MUST được ánh xạ thành response theo `ErrorCode`, không trả HTTP 500 do thiếu exception advice cho controller.
+
+#### Scenario: Asset chưa được duyệt
+- **WHEN** giáo viên chọn Quiz không visible và không thuộc Published hiện hành
+- **THEN** API từ chối bằng response nghiệp vụ `CANNOT_ACCESS_RESOURCE`, không trả HTTP 500
+
+### Requirement: Class-only node Quiz soft removal
+Class Quiz placement MUST hỗ trợ soft remove bằng `active=false`; thao tác chỉ áp dụng placement Quiz scope NODE đúng class/allocation/node. Không xóa placement, Quiz gốc, Published Roadmap, placement khác hoặc evidence. Placement inactive MUST bị loại khỏi learner activity inventory và không được dùng để bắt đầu attempt mới.
+
+#### Scenario: Gỡ một Quiz placement
+- **WHEN** chủ allocation gỡ Quiz placement scope NODE
+- **THEN** placement được đánh dấu inactive, được ghi event, và Quiz/PUBLISHED/evidence cùng placement ở allocation/node khác không đổi
+
+#### Scenario: Gỡ lặp lại
+- **WHEN** giáo viên gửi lại DELETE cho placement đã inactive trong cùng allocation
+- **THEN** API trả thành công idempotent và không ghi thêm event remove
+
+#### Scenario: Không vượt phạm vi placement
+- **WHEN** giáo viên gỡ bằng class/allocation/placement ID không khớp hoặc placement không phải Quiz scope NODE
+- **THEN** API từ chối và không thay đổi placement khác
+
+### Requirement: Ongoing attempts after Quiz placement removal
+Attempt đã tồn tại trước khi gỡ MUST tiếp tục được đọc/lưu/submit/grading theo snapshot, deadline, auto-submit và AI Credit hiện hành; quyền tiếp tục chỉ dựa trên attempt sở hữu và membership allocation hiện tại, không đòi placement còn active. Attempt history, answers, scores và best attempt MUST được giữ.
+
+#### Scenario: Attempt đang làm sau khi gỡ
+- **WHEN** học sinh có attempt IN_PROGRESS trước lúc placement bị gỡ và còn là thành viên allocation
+- **THEN** học sinh tiếp tục hoặc submit attempt đó bằng ID hiện có; không thể bắt đầu attempt mới từ node
+
+### Requirement: Reassigning a removed node Quiz
+Khi gán lại cùng Quiz vào đúng node/allocation, hệ thống MUST khôi phục placement inactive tương ứng với cùng placement ID và `logicalActivityId`, không tạo bản ghi trùng hoặc trộn evidence của placement khác. Việc remove/reactivate thay đổi learner inventory để consumer hiện có tính lại hoạt động hiện hành; evaluator unlock theo completion chưa thuộc phần đã triển khai của C2.
+
+#### Scenario: Gán lại Quiz
+- **WHEN** giáo viên gán lại cùng Quiz vào cùng node/allocation sau soft remove
+- **THEN** placement ID và logicalActivityId cũ được kích hoạt lại, còn lịch sử/result/best attempt giữ nguyên

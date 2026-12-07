@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-29
+goal: Ghi nhận block coverage một cách an toàn khi retry, resume và cập nhật đa
+  session; tự hoàn tất khi đạt 90% trọng số đọc.

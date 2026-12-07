@@ -17,6 +17,22 @@ API file SHALL cho owner của file đọc Illustration Quiz/option của mình.
 - **WHEN** người gọi không sở hữu file và không có quyền đọc attempt tham chiếu file đó
 - **THEN** Storage từ chối truy cập không để lộ metadata hoặc bytes
 
+#### Scenario: Học sinh xem ảnh trong class-only Quiz
+- **WHEN** Quiz được tạo trực tiếp trong class và `quiz.roadmapId` là null, nhưng attempt lưu allocation, roadmap, version và Quiz asset context hợp lệ
+- **THEN** Roadmap xác minh quyền theo context đã lưu trên attempt, đồng thời yêu cầu file được tham chiếu trong snapshot; không từ chối chỉ vì `quiz.roadmapId` null
+
+#### Scenario: Học sinh xem ảnh trong kết quả đã nộp
+- **WHEN** chủ attempt lấy kết quả sau submit
+- **THEN** response cung cấp ảnh question, option đã chọn và option đúng từ attempt snapshot; tải ảnh vẫn cần `attemptId` và Storage xác minh quyền snapshot
+
+#### Scenario: Kết quả chưa được phép xem
+- **WHEN** attempt chưa submit hoặc grading chưa hoàn tất
+- **THEN** response không tiết lộ ảnh/đáp án review; endpoint ảnh vẫn chỉ cho phép file thuộc attempt của caller
+
+#### Scenario: Roadmap authorization RPC không khả dụng
+- **WHEN** Storage không nhận được kết quả xác minh quyền từ Roadmap trong deadline gRPC
+- **THEN** Storage không trả file bytes và báo service unavailable; chỉ kết quả quyền đã được xác minh nhưng bị từ chối mới được báo forbidden
+
 ### Requirement: File Illustration còn được Quiz tham chiếu không bị xóa
 Storage SHALL từ chối xóa file còn được Quiz, option hoặc Quiz Attempt snapshot tham chiếu. Gỡ hoặc thay reference trong editor SHALL không tự động xóa file.
 

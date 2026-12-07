@@ -7,7 +7,19 @@ Ghi nhận dữ kiện học và tính hoàn thành node theo các hoạt độn
 ## ADDED Requirements
 
 ### Requirement: Completion from required activities
-The system SHALL complete a learning node only when every required Activity is satisfied. Quiz uses its highest submitted score and passes at >=50%; assignment submission satisfies its activity while pending grading, and teacher rejection revokes that satisfaction. Optional activities SHALL NOT block completion.
+The system SHALL complete a learning node only when every required Activity is satisfied. Quiz is satisfied when a grading-complete attempt with successfully consumed AI Credit has saved `isPassed=true` under its passing-score snapshot. A lower later attempt SHALL NOT revoke that pass. Assignment submission satisfies its activity while pending grading, and teacher rejection revokes that satisfaction. Optional activities SHALL NOT block completion.
+
+#### Scenario: Quiz uses its saved passing-score result
+- **WHEN** a learner completes attempts under different passing-score settings
+- **THEN** each attempt retains its saved pass/fail result and the node is satisfied if any fully graded attempt is passed
+
+#### Scenario: Pending Quiz grading
+- **WHEN** a Quiz attempt is still being graded or its AI Credit consume has not succeeded
+- **THEN** it does not satisfy the required Quiz activity and does not contribute to the best score
+
+#### Scenario: Lower retry preserves Quiz completion
+- **WHEN** a learner has passed the required Quiz and later completes a lower-scoring attempt
+- **THEN** the required Quiz remains satisfied
 
 #### Scenario: Pending assignment then rejection
 - **WHEN** a student submits the required assignment and the teacher later rejects it
@@ -25,19 +37,31 @@ The system SHALL reject quiz submission when a question flagged as requiring an 
 - **THEN** submission is rejected without saving a score or submitted time
 
 ### Requirement: Document learning evidence
-The system SHALL store first opening separately from first completion. For PDF or in-app reader content, a learner SHALL explicitly confirm completion only after a valid reader session records `reachedEndAt`; reaching the end alone SHALL NOT complete it. DOCX downloads and external links SHALL permit manual confirmation marked `SELF_CONFIRMED`, distinct from reader evidence. A5 owns this updated contract.
+PDF and Learning Content SHALL complete only after manual Complete confirmation. Video SHALL retain its current tracking. The server SHALL mark a node `DONE` only after each required component in the active context is satisfied; optional components do not block completion. Personal evidence is scoped by user and roadmap; allocation evidence by user, allocation, and Published version. Client-supplied `DONE` SHALL be rejected.
 
 #### Scenario: Open or scroll alone is insufficient
-- **WHEN** a learner opens PDF or reaches its end without explicitly confirming
-- **THEN** no completed evidence is recorded
+- **WHEN** a learner opens or scrolls through Learning Content or a PDF without confirming Complete
+- **THEN** no completed resource evidence is recorded
 
-#### Scenario: Reader completion
-- **WHEN** a valid reader session records the end and the learner confirms
-- **THEN** the first `completedAt` is saved with `READER_VERIFIED`
+#### Scenario: Manual PDF completion
+- **WHEN** a learner confirms Complete for a Published PDF in an authorized context
+- **THEN** the server records the PDF completion for that context
 
-#### Scenario: Untracked document
-- **WHEN** a learner opens a DOCX download or external link and confirms completion
-- **THEN** the first `completedAt` is saved with `SELF_CONFIRMED`, without fabricated `reachedEndAt`
+#### Scenario: Manual Learning Content completion
+- **WHEN** a learner confirms Complete for non-empty Published Learning Content
+- **THEN** the server records content completion, but the node remains incomplete while any required component is unsatisfied
+
+#### Scenario: Personal and allocation evidence remain isolated
+- **WHEN** the same learner completes a component in Personal Learning and later opens an allocation
+- **THEN** only the personal node uses the personal evidence; allocation completion still requires its own required evidence
+
+#### Scenario: All required evidence completes the node
+- **WHEN** all required current-context resources and activities are complete
+- **THEN** the server persists `NodeProgress=DONE` only for that learner and context
+
+#### Scenario: A missing required item blocks completion
+- **WHEN** content, a required resource, or a required activity is missing or incomplete
+- **THEN** the node remains not `DONE`; optional items do not affect this result
 
 ### Requirement: Video coverage and quiz gate
 The system SHALL measure the union of actually played intervals and SHALL NOT credit seeks or repeated coverage twice. At least two thirds of the video SHALL be covered before its activity passes or a related quiz can start.
