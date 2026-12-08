@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [api-gateway-main-updated]
-  schedule:
-    - cron: '10,25,40,55 * * * *'
 
 permissions:
   contents: write

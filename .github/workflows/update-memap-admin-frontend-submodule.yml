@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [memap-admin-frontend-main-updated]
-  schedule:
-    - cron: '1,16,31,46 * * * *'
 
 permissions:
   contents: write

@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [spring-boot-admin-server-main-updated]
-  schedule:
-    - cron: '14,29,44,59 * * * *'
 
 permissions:
   contents: write

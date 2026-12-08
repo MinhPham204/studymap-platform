@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [notification-service-main-updated]
-  schedule:
-    - cron: '6,21,36,51 * * * *'
 
 permissions:
   contents: write

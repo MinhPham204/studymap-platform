@@ -1,8 +1,29 @@
-# MeMap Platform
+# StudyMap
 
-**MeMap** (also known as TechMap) is a learning roadmap platform with visual roadmap editing, real-time collaboration, quizzes, progress tracking, AI assistance, notifications, and credit/subscription payments.
+**StudyMap** (formerly MeMap / TechMap) is a learning roadmap platform with visual roadmap editing, real-time collaboration, quizzes, progress tracking, AI assistance, notifications, and credit/subscription payments.
 
 StudyMap is the integration repository: backend services, frontends, and documentation are separate Git repositories included as **submodules**. Each submodule entry records a specific commit, even when `.gitmodules` specifies `branch = main`.
+
+> **About this public copy.** StudyMap is a three-person team project developed in private repositories. These public repositories keep the original commits, authors, dates and messages. Environment files, credentials and some internal notes were removed from the whole history, so commit hashes differ from the private ones and some older StudyMap commits may point to submodule commits that are not published.
+
+## Team and contributions
+
+| Member | GitHub |
+| --- | --- |
+| Phạm Trần Nhật Minh | [@MinhPham204](https://github.com/MinhPham204) |
+| Phan Tuấn Kiệt | [@Kietptk2k4](https://github.com/Kietptk2k4) |
+| Trần Đình Vũ | [@vudinh158](https://github.com/vudinh158) |
+
+### Phạm Trần Nhật Minh — selected work
+
+| Area | What was built | Example commits |
+| --- | --- | --- |
+| AI learning content | Quiz and flashcard generation, lesson-first node chat, JWT verification and node authorization for AI tasks | [generation](../../../studymap-ai/commit/fec1a2b472d7a8c4422dba1bc2bbc71c7620e943), [node chat](../../../studymap-ai/commit/ef5af83c6eba597e9581560783e0e6689c8f73a4), [security](../../../studymap-ai/commit/913162dee75e857f531f504aa4d8259e3cf446fe) |
+| Assessment and analytics | Assessment publish lifecycle, quiz score analytics with teacher scope | [publish lifecycle](../../../studymap-roadmap/commit/57ef5847b7c3e6c30a43b5bdd65bdf10eacd9eb9), [analytics](../../../studymap-roadmap/commit/c7e656d406351d7eb384ab51310e5f42ef71b7f1) |
+| My Learning and Community | Saved items, forum, reactions, reports and moderation, images and clips | [API](../../../studymap-roadmap/commit/8bd7be90b36abc25b4e903aa5aa22c6f26dcbb1b), [moderation](../../../studymap-roadmap/commit/0d763d89f256ea78dad0959acdad460dddd52a70), [forum UI](../../../studymap-web/commit/1753465f28e0b3aebc332c567adc2101c212197c) |
+| Billing and AI credits | Stripe sandbox subscriptions, AI credit metering, idempotent refunds | [Stripe](../../../studymap-payment/commit/ae87fc2948027f67f799ca7eee78684e5d3b5eb1), [metering](../../../studymap-ai/commit/0e7065d623bef4a8d98303eb8a8a3457f1b5f2b3), [refunds](../../../studymap-payment/commit/eb025b51f933f5e179f37e17955bbec862f8eb3a) |
+
+All commits by Minh: [frontend](../../../studymap-web/commits/main?author=MinhPham204) · [roadmap-service](../../../studymap-roadmap/commits/main?author=MinhPham204) · [roadmap-ai-service](../../../studymap-ai/commits/main?author=MinhPham204) · [payment-service](../../../studymap-payment/commits/main?author=MinhPham204) · [StudyMap](../../commits/main?author=MinhPham204)
 
 ## Application URLs
 
@@ -120,13 +141,19 @@ There is no MySQL service in the root Compose configuration. Named volumes retai
 - Node.js compatible with Vite 7 and Next.js 16 (use Node 22.12+ for both frontend development servers).
 - Java 21 and Maven 3.9+ only when building/running Java services outside Docker. Service Dockerfiles provide their own Maven/JDK build stages.
 
-Clone with `git clone --recurse-submodules <StudyMap-repository-url>`, or initialize an existing clone:
+Clone with `git clone --recurse-submodules https://github.com/MinhPham204/studymap-platform.git`, or initialize an existing clone:
 
 ```powershell
 git submodule update --init --recursive
 ```
 
-Review the root `.env`, `.env.minio`, and each service's `.env` before starting:
+Real environment files are not tracked. Create them from the examples, then fill in the empty values:
+
+```powershell
+Get-ChildItem -Recurse -Depth 1 -Force -Filter ".env*.example" | ForEach-Object { $target = $_.FullName -replace '.example$', ''; if (-not (Test-Path $target)) { Copy-Item $_.FullName $target } }
+```
+
+Notes on the resulting files:
 
 - Root `.env` supplies Compose interpolation, including `POSTGRES_PASSWORD`. Match PostgreSQL credentials across Profile and AI. Service `env_file` settings do not supply root Compose interpolation.
 - Root `.env.minio` supplies `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` to both MinIO and Storage. In Storage, these take precedence over legacy `STORAGE_MINIO_ACCESS_KEY` / `STORAGE_MINIO_SECRET_KEY`.
@@ -258,18 +285,18 @@ Read each file's execution notes. Notification's script initializes collections/
 
 These links open each repository's `main` branch. The GitHub submodule directory entry itself opens the exact commit recorded in StudyMap.
 
-- [api-gateway — main](https://github.com/MinhPham204/api-gateway/tree/main)
-- [profile-service — main](https://github.com/MinhPham204/profile-service/tree/main)
-- [roadmap-service — main](https://github.com/MinhPham204/roadmap-service/tree/main)
-- [roadmap-ai-service — main](https://github.com/MinhPham204/roadmap-ai-service/tree/main)
-- [notification-service — main](https://github.com/MinhPham204/notification-serice/tree/main)
-- [payment-service — main](https://github.com/MinhPham204/payment-service/tree/main)
-- [storage-service — main](https://github.com/MinhPham204/storage-service/tree/main)
-- [hocuspocus-server — main](https://github.com/MinhPham204/hocuspocus-server/tree/main)
-- [memap-frontend — main](https://github.com/MinhPham204/memap-frontend/tree/main)
-- [memap-admin-frontend — main](https://github.com/MinhPham204/memap-admin-frontend/tree/main)
-- [docs — main](https://github.com/MinhPham204/docs/tree/main)
-- [spring-boot-admin-server — main](https://github.com/MinhPham204/spring-boot-admin-server/tree/main)
+- [api-gateway — main](../../../studymap-gateway/tree/main)
+- [profile-service — main](../../../studymap-profile/tree/main)
+- [roadmap-service — main](../../../studymap-roadmap/tree/main)
+- [roadmap-ai-service — main](../../../studymap-ai/tree/main)
+- [notification-service — main](../../../studymap-notification/tree/main)
+- [payment-service — main](../../../studymap-payment/tree/main)
+- [storage-service — main](../../../studymap-storage/tree/main)
+- [hocuspocus-server — main](../../../studymap-collab/tree/main)
+- [memap-frontend — main](../../../studymap-web/tree/main)
+- [memap-admin-frontend — main](../../../studymap-admin/tree/main)
+- [docs — main](../../../studymap-docs/tree/main)
+- [spring-boot-admin-server — main](../../../studymap-monitor/tree/main)
 
 ### Automatic submodule updates
 
@@ -293,7 +320,7 @@ For each row, the files are `.github/workflows/<stem>.yml` and `scripts/<stem>.s
 
 1. Commit/push the updater workflows, helper scripts, and `.gitmodules` to StudyMap's default branch. Workflows check every 15 minutes at staggered offsets, accept the dispatch events above, and support manual runs through **Actions -> Run workflow**. Scheduled runs can be delayed.
 2. Commit/push `<submodule>/.github/workflows/notify-studymap.yml` to that service repository's `main` branch. The sender runs on pushes to `main` or manually.
-3. For push-triggered notifications, configure `STUDYMAP_DISPATCH_TOKEN` in each sender repository: a token scoped to `MinhPham204/StudyMap` with **Contents: Read and write**. A missing token causes the sender to warn and skip; StudyMap's scheduled checks remain available once published.
+3. For push-triggered notifications, configure `STUDYMAP_DISPATCH_TOKEN` in each sender repository: a token scoped to `MinhPham204/studymap-platform` with **Contents: Read and write**. A missing token causes the sender to warn and skip; StudyMap's scheduled checks remain available once published.
 4. StudyMap uses its own `GITHUB_TOKEN` with `contents: write`; branch rules and repository policies must allow the bot's push. All updater workflows share concurrency group `update-studymap-submodules`. Bot pushes using `GITHUB_TOKEN` do not trigger ordinary `push` workflows, which matters for deployment CI.
 
 To move an updated pointer to another StudyMap branch, merge/cherry-pick the update as appropriate. Changing StudyMap's default branch changes the automation's destination; each service still tracks `main`.

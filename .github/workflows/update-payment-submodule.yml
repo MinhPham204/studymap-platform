@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [payment-main-updated]
-  schedule:
-    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: write

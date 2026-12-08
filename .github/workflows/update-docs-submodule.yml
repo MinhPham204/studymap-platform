@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [docs-main-updated]
-  schedule:
-    - cron: '13,28,43,58 * * * *'
 
 permissions:
   contents: write

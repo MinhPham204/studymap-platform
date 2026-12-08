@@ -155,3 +155,9 @@ upload/
 /openspec/changes/**/R8-browser/**/*.jpeg
 /openspec/changes/**/R8-browser/**/*.gif
 /openspec/changes/**/R8-browser/**/*.webp
+
+# Local environment files (examples are tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example

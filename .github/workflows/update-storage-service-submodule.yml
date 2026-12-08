@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [storage-service-main-updated]
-  schedule:
-    - cron: '2,17,32,47 * * * *'
 
 permissions:
   contents: write

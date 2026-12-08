@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [roadmap-ai-service-main-updated]
-  schedule:
-    - cron: '11,26,41,56 * * * *'
 
 permissions:
   contents: write
