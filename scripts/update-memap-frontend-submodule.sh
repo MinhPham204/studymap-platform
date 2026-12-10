@@ -10,22 +10,22 @@ if ! git diff --cached --quiet; then
   exit 1
 fi
 
-submodule_path=$(git config -f .gitmodules --get submodule.memap-frontend.path)
-submodule_url=$(git config -f .gitmodules --get submodule.memap-frontend.url)
-submodule_branch=$(git config -f .gitmodules --get submodule.memap-frontend.branch)
+submodule_path=$(git config -f .gitmodules --get submodule.studymap-web.path)
+submodule_url=$(git config -f .gitmodules --get submodule.studymap-web.url)
+submodule_branch=$(git config -f .gitmodules --get submodule.studymap-web.branch)
 
-if [[ "$submodule_path" != memap-frontend || "$submodule_branch" != main ]]; then
-  echo "Expected memap-frontend configured to track main in .gitmodules." >&2
+if [[ "$submodule_path" != studymap-web || "$submodule_branch" != main ]]; then
+  echo "Expected studymap-web configured to track main in .gitmodules." >&2
   exit 1
 fi
 
-entry=$(git ls-tree HEAD -- memap-frontend)
+entry=$(git ls-tree HEAD -- studymap-web)
 if [[ "$entry" != '160000 commit '* ]]; then
-  echo "memap-frontend is not a recorded Git submodule." >&2
+  echo "studymap-web is not a recorded Git submodule." >&2
   exit 1
 fi
 
-current_sha=$(git rev-parse HEAD:memap-frontend)
+current_sha=$(git rev-parse HEAD:studymap-web)
 latest_sha=$(git ls-remote --exit-code --heads "$submodule_url" refs/heads/main | awk '{print $1}')
 if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Could not resolve exactly one StudyMap Frontend main commit." >&2
@@ -41,15 +41,15 @@ if [[ "$current_sha" == "$latest_sha" ]]; then
 fi
 
 # Gitlinks store an object ID; fetching/cloning every service is unnecessary.
-git update-index --cacheinfo 160000 "$latest_sha" memap-frontend
-if [[ "$(git diff --cached --name-only)" != memap-frontend ]]; then
+git update-index --cacheinfo 160000 "$latest_sha" studymap-web
+if [[ "$(git diff --cached --name-only)" != studymap-web ]]; then
   echo "Unexpected staged paths; refusing to commit." >&2
   exit 1
 fi
 
 git -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "chore: update memap-frontend to ${latest_sha:0:7}"
+    commit -m "chore: update studymap-web to ${latest_sha:0:7}"
 
 # No force push: concurrent changes and branch rules must be respected.
 git push origin "HEAD:refs/heads/$TARGET_BRANCH"

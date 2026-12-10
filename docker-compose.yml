@@ -20,7 +20,7 @@ services:
   profile-db:
     image: pgvector/pgvector:pg17
     extends:
-      file: ./profile-service/docker-compose.db.yml
+      file: ./studymap-profile/docker-compose.db.yml
       service: profile-db
     networks:
       - memap-network
@@ -61,7 +61,7 @@ services:
       - memap-network
 
   spring-boot-admin-server:
-    build: ./spring-boot-admin-server
+    build: ./studymap-monitor
     container_name: spring-boot-admin-server
     ports:
       - "8095:8095"
@@ -76,12 +76,12 @@ services:
       - memap-network
 
   profile-service:
-    build: ./profile-service
+    build: ./studymap-profile
     container_name: profile-service
     ports:
       - "8082:8082"
     env_file:
-      - ./profile-service/.env
+      - ./studymap-profile/.env
     environment:
       - POSTGRES_USERNAME=${POSTGRES_USERNAME:-profile_user}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
@@ -115,13 +115,13 @@ services:
       - memap-network
 
   roadmap-service:
-    build: ./roadmap-service
+    build: ./studymap-roadmap
     container_name: roadmap-service
     ports:
       - "8083:8083"
       - "9083:9083"
     env_file:
-      - ./roadmap-service/.env
+      - ./studymap-roadmap/.env
     environment:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
@@ -154,11 +154,11 @@ services:
       - memap-network
 
   notification-service:
-    build: ./notification-serice
+    build: ./studymap-notification
     ports:
       - "8091:8091"
     env_file:
-      - ./notification-serice/.env
+      - ./studymap-notification/.env
     environment:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -212,12 +212,12 @@ services:
       - memap-network
 
   storage-service:
-    build: ./storage-service
+    build: ./studymap-storage
     container_name: storage-service
     ports:
       - "8088:8088"
     env_file:
-      - ./storage-service/.env
+      - ./studymap-storage/.env
       - ./.env.minio
     environment:
       - GATEWAY_URL=https://api.memap.id.vn
@@ -255,7 +255,7 @@ services:
       - memap-network
 
   hocuspocus-server:
-    build: ./hocuspocus-server
+    build: ./studymap-collab
     container_name: hocuspocus-server
     ports:
       - "1234:1234"
@@ -283,7 +283,7 @@ services:
       - memap-network
 
   roadmap-ai-service:
-    build: ./roadmap-ai-service
+    build: ./studymap-ai
     container_name: roadmap-ai-service
     # Loopback only: other machines go through the gateway, containers use the service name.
     ports:
@@ -291,7 +291,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:
-      - ./roadmap-ai-service/.env
+      - ./studymap-ai/.env
     environment:
       - GATEWAY_URL=https://api.memap.id.vn
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
@@ -341,12 +341,12 @@ services:
       - memap-network
 
   payment-service:
-    build: ./payment-service
+    build: ./studymap-payment
     container_name: payment-service
     ports:
       - "8087:8087"
     env_file:
-      - ./payment-service/.env
+      - ./studymap-payment/.env
     environment:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -379,14 +379,14 @@ services:
       - memap-network
 
   api-gateway:
-    build: ./api-gateway
+    build: ./studymap-gateway
     container_name: api-gateway
     ports:
       - "8090:8090"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:
-      - ./api-gateway/.env
+      - ./studymap-gateway/.env
     environment:
       - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
       - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}

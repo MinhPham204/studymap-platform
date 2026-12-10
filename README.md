@@ -18,12 +18,12 @@ StudyMap is the integration repository: backend services, frontends, and documen
 
 | Area | What was built | Example commits |
 | --- | --- | --- |
-| AI learning content | Quiz and flashcard generation, lesson-first node chat, JWT verification and node authorization for AI tasks | [generation](../../../studymap-ai/commit/fec1a2b472d7a8c4422dba1bc2bbc71c7620e943), [node chat](../../../studymap-ai/commit/ef5af83c6eba597e9581560783e0e6689c8f73a4), [security](../../../studymap-ai/commit/913162dee75e857f531f504aa4d8259e3cf446fe) |
-| Assessment and analytics | Assessment publish lifecycle, quiz score analytics with teacher scope | [publish lifecycle](../../../studymap-roadmap/commit/57ef5847b7c3e6c30a43b5bdd65bdf10eacd9eb9), [analytics](../../../studymap-roadmap/commit/c7e656d406351d7eb384ab51310e5f42ef71b7f1) |
-| My Learning and Community | Saved items, forum, reactions, reports and moderation, images and clips | [API](../../../studymap-roadmap/commit/8bd7be90b36abc25b4e903aa5aa22c6f26dcbb1b), [moderation](../../../studymap-roadmap/commit/0d763d89f256ea78dad0959acdad460dddd52a70), [forum UI](../../../studymap-web/commit/1753465f28e0b3aebc332c567adc2101c212197c) |
-| Billing and AI credits | Stripe sandbox subscriptions, AI credit metering, idempotent refunds | [Stripe](../../../studymap-payment/commit/ae87fc2948027f67f799ca7eee78684e5d3b5eb1), [metering](../../../studymap-ai/commit/0e7065d623bef4a8d98303eb8a8a3457f1b5f2b3), [refunds](../../../studymap-payment/commit/eb025b51f933f5e179f37e17955bbec862f8eb3a) |
+| AI learning content | Quiz and flashcard generation, lesson-first node chat, JWT verification and node authorization for AI tasks | [generation](../../../studymap-ai/commit/fec1a2b472d7a8c4422dba1bc2bbc71c7620e943), [node chat](../../../studymap-ai/commit/c76a8f9d6286326d75659b2914a3a54640b62996), [security](../../../studymap-ai/commit/73e375b038e18914a49fb03a74317dcdcfaccd19) |
+| Assessment and analytics | Assessment publish lifecycle, quiz score analytics with teacher scope | [publish lifecycle](../../../studymap-roadmap/commit/876504f3ee1ca5eb56ef8c2b8d2d3da590000db5), [analytics](../../../studymap-roadmap/commit/e39ddc7f4c89e18b9979664d6a5629049cc06ce0) |
+| My Learning and Community | Saved items, forum, reactions, reports and moderation, images and clips | [API](../../../studymap-roadmap/commit/e1e9e6acdabe92033524d04e909bd2649fed1460), [moderation](../../../studymap-roadmap/commit/8fe37fcc27bf1e4c24d42f3d521a498d2afb3b49), [forum UI](../../../studymap-web/commit/e205ab28d52057585a2f061d2ecd347d5bbe4c12) |
+| Billing and AI credits | Stripe sandbox subscriptions, AI credit metering, idempotent refunds | [Stripe](../../../studymap-payment/commit/ae87fc2948027f67f799ca7eee78684e5d3b5eb1), [metering](../../../studymap-ai/commit/6d301ccfd9c822be8ecce39fdfa963c72486dd9d), [refunds](../../../studymap-payment/commit/1290f13cd32669c4adeb80343824cc9a6ebf2ef3) |
 
-All commits by Minh: [frontend](../../../studymap-web/commits/main?author=MinhPham204) · [roadmap-service](../../../studymap-roadmap/commits/main?author=MinhPham204) · [roadmap-ai-service](../../../studymap-ai/commits/main?author=MinhPham204) · [payment-service](../../../studymap-payment/commits/main?author=MinhPham204) · [StudyMap](../../commits/main?author=MinhPham204)
+All commits by Minh: [frontend](../../../studymap-web/commits/main?author=MinhPham204) · [roadmap](../../../studymap-roadmap/commits/main?author=MinhPham204) · [AI](../../../studymap-ai/commits/main?author=MinhPham204) · [payment](../../../studymap-payment/commits/main?author=MinhPham204) · [StudyMap](../../commits/main?author=MinhPham204)
 
 ## Application URLs
 
@@ -73,19 +73,19 @@ Ports below are host HTTP/WebSocket ports unless otherwise stated. Framework ver
 
 | Service / directory | Port | Stack | Persistence |
 | --- | --- | --- | --- |
-| `api-gateway` | 8090 | Java 21, Spring Boot 4.0.2, Spring Cloud Gateway MVC | None |
-| `profile-service` | 8082 | Java 21, Spring Boot 3.5.4 | PostgreSQL `profile_service`, Redis |
-| `roadmap-service` | 8083; gRPC 9083 | Java 21, Spring Boot 3.5.4 | MongoDB `roadmap-db`, Redis |
-| `roadmap-ai-service` | 8085 | Java 21, Spring Boot 3.4.11, Spring AI 1.1.0 | MongoDB `roadmap-ai-db`, PostgreSQL `profile_service`, Redis |
-| `notification-serice` | 8091 | Java 21, Spring Boot 3.5.4 | MongoDB `notification-db`, Redis |
-| `payment-service` | 8087 | Java 21, Spring Boot 3.5.4 | MongoDB `payment-db`, Redis |
-| `storage-service` | 8088 | Java 21, Spring Boot 3.5.10 | MongoDB `storage-db`, MinIO; local filesystem backend also available |
-| `hocuspocus-server` | 1234 | TypeScript, Node.js, Hocuspocus 3, Y.js | MongoDB `roadmap-db`, Redis |
-| `spring-boot-admin-server` | 8095 | Java 21, Spring Boot 3.5.4 | None |
-| `memap-frontend` | 5173 | TypeScript, React 19, Vite 7 | Backend APIs |
-| `memap-admin-frontend` | 4000 | TypeScript, Next.js 16 canary, React 18, Ant Design 6 | Backend APIs |
+| `studymap-gateway` | 8090 | Java 21, Spring Boot 4.0.2, Spring Cloud Gateway MVC | None |
+| `studymap-profile` | 8082 | Java 21, Spring Boot 3.5.4 | PostgreSQL `profile_service`, Redis |
+| `studymap-roadmap` | 8083; gRPC 9083 | Java 21, Spring Boot 3.5.4 | MongoDB `roadmap-db`, Redis |
+| `studymap-ai` | 8085 | Java 21, Spring Boot 3.4.11, Spring AI 1.1.0 | MongoDB `roadmap-ai-db`, PostgreSQL `profile_service`, Redis |
+| `studymap-notification` | 8091 | Java 21, Spring Boot 3.5.4 | MongoDB `notification-db`, Redis |
+| `studymap-payment` | 8087 | Java 21, Spring Boot 3.5.4 | MongoDB `payment-db`, Redis |
+| `studymap-storage` | 8088 | Java 21, Spring Boot 3.5.10 | MongoDB `storage-db`, MinIO; local filesystem backend also available |
+| `studymap-collab` | 1234 | TypeScript, Node.js, Hocuspocus 3, Y.js | MongoDB `roadmap-db`, Redis |
+| `studymap-monitor` | 8095 | Java 21, Spring Boot 3.5.4 | None |
+| `studymap-web` | 5173 | TypeScript, React 19, Vite 7 | Backend APIs |
+| `studymap-admin` | 4000 | TypeScript, Next.js 16 canary, React 18, Ant Design 6 | Backend APIs |
 
-The notification Compose service is named `notification-service`; its existing repository/directory is spelled `notification-serice`. Profile and Storage also expose gRPC internally on 9082 and 9088; root Compose does not publish those two ports to the host.
+The notification Compose service is named `notification-service`; its directory is `studymap-notification`. Profile and Storage also expose gRPC internally on 9082 and 9088; root Compose does not publish those two ports to the host.
 
 ### Shared infrastructure and databases
 
@@ -214,7 +214,7 @@ See [local Keycloak setup](keycloak/README.md) for clients, realm import behavio
 
 ### Start the frontends separately
 
-Create/review `memap-frontend/.env.local`:
+Create/review `studymap-web/.env.local`:
 
 ```dotenv
 VITE_MEMAP_BACKEND_API=http://localhost:8090
@@ -224,7 +224,7 @@ VITE_KEYCLOAK_REALM=tech_map
 VITE_KEYCLOAK_CLIENT_ID=memap-frontend
 ```
 
-Create/review `memap-admin-frontend/.env.local`:
+Create/review `studymap-admin/.env.local`:
 
 ```dotenv
 NEXT_PUBLIC_PROFILE_BASE_URL=http://localhost:8090
@@ -236,13 +236,13 @@ NEXT_PUBLIC_KEYCLOAK_CLIENT_ID=memap-admin
 Run each command pair in a separate terminal at the StudyMap root:
 
 ```powershell
-npm --prefix memap-frontend install
-npm --prefix memap-frontend run dev -- --port 5173 --strictPort
+npm --prefix studymap-web install
+npm --prefix studymap-web run dev -- --port 5173 --strictPort
 ```
 
 ```powershell
-npm --prefix memap-admin-frontend install
-npm --prefix memap-admin-frontend run dev
+npm --prefix studymap-admin install
+npm --prefix studymap-admin run dev
 ```
 
 Keep ports 5173 and 4000 to match the imported Keycloak redirect URLs. Restart frontend dev servers after editing their environment files.
@@ -269,15 +269,15 @@ These files describe application structures; they are not data backups. Spring B
 
 | Database / objects | Definition |
 | --- | --- |
-| Profile tables in `profile_service` | [profile-db.sql](profile-service/src/main/resources/db/postgres/profile-db.sql) |
-| AI tables in schema `ai` | [ai-schema.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-schema.sql) |
-| Spring AI chat memory in `public` | [ai-chat-memory.sql](roadmap-ai-service/src/main/resources/db/postgres/ai-chat-memory.sql) |
-| PostgreSQL ownership and initialization notes | [AI PostgreSQL README](roadmap-ai-service/src/main/resources/db/postgres/README.md) |
-| MongoDB `notification-db` | [init-notification-db.js](notification-serice/src/main/resources/db/mongo/init-notification-db.js) |
-| MongoDB `payment-db` | [database.js](payment-service/src/main/resources/db/mongo/database.js) |
-| MongoDB `roadmap-db` | [roadmap-db.js](roadmap-service/src/main/resources/db/mongo/roadmap-db.js) |
-| MongoDB `storage-db` | [storage-db.js](storage-service/src/main/resources/db/mongo/storage-db.js) |
-| MongoDB `roadmap-ai-db` | [roadmap-ai-db.js](roadmap-ai-service/src/main/resources/db/mongo/roadmap-ai-db.js) |
+| Profile tables in `profile_service` | [profile-db.sql](studymap-profile/src/main/resources/db/postgres/profile-db.sql) |
+| AI tables in schema `ai` | [ai-schema.sql](studymap-ai/src/main/resources/db/postgres/ai-schema.sql) |
+| Spring AI chat memory in `public` | [ai-chat-memory.sql](studymap-ai/src/main/resources/db/postgres/ai-chat-memory.sql) |
+| PostgreSQL ownership and initialization notes | [AI PostgreSQL README](studymap-ai/src/main/resources/db/postgres/README.md) |
+| MongoDB `notification-db` | [init-notification-db.js](studymap-notification/src/main/resources/db/mongo/init-notification-db.js) |
+| MongoDB `payment-db` | [database.js](studymap-payment/src/main/resources/db/mongo/database.js) |
+| MongoDB `roadmap-db` | [roadmap-db.js](studymap-roadmap/src/main/resources/db/mongo/roadmap-db.js) |
+| MongoDB `storage-db` | [storage-db.js](studymap-storage/src/main/resources/db/mongo/storage-db.js) |
+| MongoDB `roadmap-ai-db` | [roadmap-ai-db.js](studymap-ai/src/main/resources/db/mongo/roadmap-ai-db.js) |
 
 Read each file's execution notes. Notification's script initializes collections/indexes/templates; Payment's mongosh script defaults to read-only mode. The Roadmap, Storage, and AI JavaScript files document schemas for inspection. SQL files are baselines for empty target objects, not incremental migrations for existing tables. Development JPA settings and application initializers handle their respective schema/index initialization; the platform does not have a shared Flyway migration pipeline.
 
@@ -285,18 +285,18 @@ Read each file's execution notes. Notification's script initializes collections/
 
 These links open each repository's `main` branch. The GitHub submodule directory entry itself opens the exact commit recorded in StudyMap.
 
-- [api-gateway — main](../../../studymap-gateway/tree/main)
-- [profile-service — main](../../../studymap-profile/tree/main)
-- [roadmap-service — main](../../../studymap-roadmap/tree/main)
-- [roadmap-ai-service — main](../../../studymap-ai/tree/main)
-- [notification-service — main](../../../studymap-notification/tree/main)
-- [payment-service — main](../../../studymap-payment/tree/main)
-- [storage-service — main](../../../studymap-storage/tree/main)
-- [hocuspocus-server — main](../../../studymap-collab/tree/main)
-- [memap-frontend — main](../../../studymap-web/tree/main)
-- [memap-admin-frontend — main](../../../studymap-admin/tree/main)
-- [docs — main](../../../studymap-docs/tree/main)
-- [spring-boot-admin-server — main](../../../studymap-monitor/tree/main)
+- [studymap-gateway — main](../../../studymap-gateway/tree/main)
+- [studymap-profile — main](../../../studymap-profile/tree/main)
+- [studymap-roadmap — main](../../../studymap-roadmap/tree/main)
+- [studymap-ai — main](../../../studymap-ai/tree/main)
+- [studymap-notification — main](../../../studymap-notification/tree/main)
+- [studymap-payment — main](../../../studymap-payment/tree/main)
+- [studymap-storage — main](../../../studymap-storage/tree/main)
+- [studymap-collab — main](../../../studymap-collab/tree/main)
+- [studymap-web — main](../../../studymap-web/tree/main)
+- [studymap-admin — main](../../../studymap-admin/tree/main)
+- [studymap-docs — main](../../../studymap-docs/tree/main)
+- [studymap-monitor — main](../../../studymap-monitor/tree/main)
 
 ### Automatic submodule updates
 
@@ -304,17 +304,17 @@ StudyMap has 11 updater workflows. Each resolves the corresponding repository's 
 
 | Submodule path | Updater workflow and helper filename stem | Repository dispatch event |
 | --- | --- | --- |
-| `api-gateway` | `update-api-gateway-submodule` | `api-gateway-main-updated` |
-| `docs` | `update-docs-submodule` | `docs-main-updated` |
-| `memap-admin-frontend` | `update-memap-admin-frontend-submodule` | `memap-admin-frontend-main-updated` |
-| `memap-frontend` | `update-memap-frontend-submodule` | `memap-frontend-main-updated` |
-| `notification-serice` | `update-notification-service-submodule` | `notification-service-main-updated` |
-| `payment-service` | `update-payment-submodule` | `payment-main-updated` |
-| `profile-service` | `update-profile-service-submodule` | `profile-service-main-updated` |
-| `roadmap-ai-service` | `update-roadmap-ai-service-submodule` | `roadmap-ai-service-main-updated` |
-| `roadmap-service` | `update-roadmap-service-submodule` | `roadmap-service-main-updated` |
-| `spring-boot-admin-server` | `update-spring-boot-admin-server-submodule` | `spring-boot-admin-server-main-updated` |
-| `storage-service` | `update-storage-service-submodule` | `storage-service-main-updated` |
+| `studymap-gateway` | `update-api-gateway-submodule` | `api-gateway-main-updated` |
+| `studymap-docs` | `update-docs-submodule` | `docs-main-updated` |
+| `studymap-admin` | `update-memap-admin-frontend-submodule` | `memap-admin-frontend-main-updated` |
+| `studymap-web` | `update-memap-frontend-submodule` | `memap-frontend-main-updated` |
+| `studymap-notification` | `update-notification-service-submodule` | `notification-service-main-updated` |
+| `studymap-payment` | `update-payment-submodule` | `payment-main-updated` |
+| `studymap-profile` | `update-profile-service-submodule` | `profile-service-main-updated` |
+| `studymap-ai` | `update-roadmap-ai-service-submodule` | `roadmap-ai-service-main-updated` |
+| `studymap-roadmap` | `update-roadmap-service-submodule` | `roadmap-service-main-updated` |
+| `studymap-monitor` | `update-spring-boot-admin-server-submodule` | `spring-boot-admin-server-main-updated` |
+| `studymap-storage` | `update-storage-service-submodule` | `storage-service-main-updated` |
 
 For each row, the files are `.github/workflows/<stem>.yml` and `scripts/<stem>.sh`. Hocuspocus is a submodule but currently has no corresponding automatic updater in StudyMap.
 
@@ -330,18 +330,18 @@ To move an updated pointer to another StudyMap branch, merge/cherry-pick the upd
 ```text
 StudyMap/
 ├── .github/workflows/       # Submodule updater workflows
-├── api-gateway/             # Spring Cloud Gateway MVC
-├── profile-service/         # Profiles and invitations / PostgreSQL
-├── roadmap-service/         # Roadmaps, quizzes, learning / MongoDB
-├── roadmap-ai-service/      # AI / MongoDB + PostgreSQL pgvector
-├── notification-serice/     # Notifications / MongoDB + Redis + SSE
-├── payment-service/         # Credits, subscriptions, PayOS / MongoDB
-├── storage-service/         # File metadata / MongoDB; objects / MinIO
-├── hocuspocus-server/        # Real-time Y.js collaboration
-├── spring-boot-admin-server/ # Service monitoring
-├── memap-frontend/           # React application
-├── memap-admin-frontend/     # Next.js admin application
-├── docs/                    # Documentation submodule
+├── studymap-gateway/        # Spring Cloud Gateway MVC
+├── studymap-profile/        # Profiles and invitations / PostgreSQL
+├── studymap-roadmap/        # Roadmaps, quizzes, learning / MongoDB
+├── studymap-ai/             # AI / MongoDB + PostgreSQL pgvector
+├── studymap-notification/   # Notifications / MongoDB + Redis + SSE
+├── studymap-payment/        # Credits, subscriptions, PayOS / MongoDB
+├── studymap-storage/        # File metadata / MongoDB; objects / MinIO
+├── studymap-collab/         # Real-time Y.js collaboration
+├── studymap-monitor/        # Service monitoring
+├── studymap-web/            # React application
+├── studymap-admin/          # Next.js admin application
+├── studymap-docs/           # Documentation submodule
 ├── keycloak/                # Local realm import and profile seed script
 ├── scripts/                 # Submodule update and data helper scripts
 ├── docker-compose.yml       # Backend and shared infrastructure

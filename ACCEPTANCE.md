@@ -38,13 +38,13 @@ Lượt dọn trước đã chạy `npm.cmd test -- --run src/features/classes s
 
 ## Hợp đồng và kịch bản nghiệm thu
 
-Hợp đồng publication/allocation, learning theo scope, tiến độ, dashboard và cảnh báo nằm trong [API roadmap-service](docs/roadmap-service/API.md#giao-học-tiến-độ-dashboard-và-cảnh-báo-lớp). Tài liệu mô tả code working tree, không thay trạng thái kiểm chứng ở đây.
+Hợp đồng publication/allocation, learning theo scope, tiến độ, dashboard và cảnh báo nằm trong [API roadmap-service](studymap-docs/roadmap-service/API.md#giao-học-tiến-độ-dashboard-và-cảnh-báo-lớp). Tài liệu mô tả code working tree, không thay trạng thái kiểm chứng ở đây.
 
 Luồng cần kiểm chứng qua ứng dụng chung: giáo viên tạo/xuất bản roadmap và duyệt nội dung; tạo hai lớp/nhóm, học sinh tham gia; giao học với lịch riêng; đọc tài liệu/xem video/làm và nộp bài; reload và kiểm tra lưu dữ liệu; đổi nhóm/rời-vào/gỡ quyền; đổi hạn/phiên bản một lớp; đối chiếu lớp còn lại, dashboard/CSV và thông báo. Kiểm tra teacher khác và học sinh ngoài lớp không đọc/sửa dữ liệu bằng thay ID. Không dùng seed trực tiếp DB thay các bước nghiệp vụ này.
 
 ## Chạy lại trên cấu trúc chung
 
-Frontend, tại `memap-frontend`:
+Frontend, tại `studymap-web`:
 
 ```powershell
 npm.cmd test -- --run --maxWorkers=2 --minWorkers=1 src/features/classes src/features/roadmap/AssignedRoadmapFlow.test.tsx src/pages/classes src/pages/flashcard src/components/Notification
@@ -52,13 +52,13 @@ npm.cmd run build
 npm.cmd run type-check
 ```
 
-Backend, tại `roadmap-service`, với JDK 21 và `C1_TEST_MONGO_URI` đã trỏ tới MongoDB kiểm thử được xác định; integration tests chỉ tạo/drop database có tiền tố và UUID, không ghi database ứng dụng:
+Backend, tại `studymap-roadmap`, với JDK 21 và `C1_TEST_MONGO_URI` đã trỏ tới MongoDB kiểm thử được xác định; integration tests chỉ tạo/drop database có tiền tố và UUID, không ghi database ứng dụng:
 
 ```powershell
 .\mvnw.cmd '-Dtest=ClassAllocationApiIntegrationTest,StudyProgressApiIntegrationTest,ClassDashboardApiIntegrationTest,LearningAlertApiIntegrationTest,FlashcardServiceTest' test
 ```
 
-Test bị skip không tính PASS; thiếu môi trường thì ghi NOT RUN. Không thêm stack/realm/seed riêng hoặc dừng Redis nhóm đang dùng để thử lỗi. Notification tests chạy Maven wrapper trong `notification-serice` với `LearningAlertConsumerTest,ClassAnnouncementConsumerTest`.
+Test bị skip không tính PASS; thiếu môi trường thì ghi NOT RUN. Không thêm stack/realm/seed riêng hoặc dừng Redis nhóm đang dùng để thử lỗi. Notification tests chạy Maven wrapper trong `studymap-notification` với `LearningAlertConsumerTest,ClassAnnouncementConsumerTest`.
 
 Luồng thủ công: tạo/xuất bản/duyệt nội dung qua app, giao hai lớp với lịch riêng; học sinh mở roadmap từ tab Roadmap để đọc/video/quiz/assignment, vào tab Flashcard để học bộ thẻ của từng lớp. Reload, đổi phiên bản/hạn/nhóm, rời lớp và đối chiếu kết quả/dashboard/CSV/thông báo. Kết quả chưa kiểm chứng qua tài khoản thật ghi NOT RUN.
 
@@ -71,7 +71,7 @@ API danh sách Flashcard hiện hữu bổ sung các bộ thẻ snapshot đượ
 - Backend Maven package: **PASS 32/32**, không skip (FlashcardServiceTest 2, ClassAllocationApiIntegrationTest 14, StudyPlanServiceTest 2, PublishedVersionServiceTest 3, StudyProgressApiIntegrationTest 11). Có ca hai lớp, nhóm/start date, common session APIs, chưa đánh giá đủ thẻ, hoàn thành độc lập và thu hồi quyền. Database test UUID được tạo/drop riêng trên Mongo hiện hữu, không ghi database ứng dụng.
 - Frontend: **PASS 68/68** với `--maxWorkers=2 --minWorkers=1`, gồm 3 test tab/màn học flashcard và 1 test không nhúng flashcard trong node. Lượt song song đầu **67/68**, timeout 1 test nhóm không sửa trong lượt này; chạy lại toàn bộ suite có giới hạn worker đạt đủ, không bỏ/sửa test để làm xanh.
 - Frontend build **PASS**; ESLint vùng sửa **PASS**, chỉ còn cảnh báo useMemo/topicGraph có sẵn. Type-check toàn app vẫn **FAIL 82 diagnostics**, không có diagnostics tại các file Flashcard và các file tích hợp vừa sửa. E2E tài khoản thật **NOT RUN**, task 5.1 vẫn mở.
-- Đã xóa 12 file dư: 7 báo cáo ACCEPTANCE_C1–C6/C3_GUARD, hướng dẫn HUONG_DAN_TEST_C2_C5 và 4 bản CLASS_ALLOCATIONS/CLASS_DASHBOARD/CLASS_LEARNING_ALERTS/CLASS_STUDY_PROGRESS trong roadmap-service/docs. Nội dung cần thiết đã gộp ở đây và docs/roadmap-service/API.md; đã rà không còn tham chiếu tới file bị xóa. Các module và test còn được ứng dụng dùng được giữ nguyên.
+- Đã xóa 12 file dư: 7 báo cáo ACCEPTANCE_C1–C6/C3_GUARD, hướng dẫn HUONG_DAN_TEST_C2_C5 và 4 bản CLASS_ALLOCATIONS/CLASS_DASHBOARD/CLASS_LEARNING_ALERTS/CLASS_STUDY_PROGRESS trong studymap-roadmap/docs. Nội dung cần thiết đã gộp ở đây và studymap-docs/roadmap-service/API.md; đã rà không còn tham chiếu tới file bị xóa. Các module và test còn được ứng dụng dùng được giữ nguyên.
 
 Sửa luồng giao roadmap theo xác nhận 29/10/2026: tab Roadmap/Shared With Me hiển thị lần giao theo lớp, mở `/roadmap/{id}?classId=...&allocationId=...` bằng ViewRoadmapPage/RoadmapViewer/ContentView hiện hữu. Trang lớp bỏ reader/danh sách bài làm riêng, giữ quản lý và link mở roadmap. Backend lấy danh sách theo membership/nhóm; trang roadmap tải snapshot được giao và không fallback về Draft khi sai quyền/start date/scope. Nội dung học và tiến độ tiếp tục dùng allocation/version.
 

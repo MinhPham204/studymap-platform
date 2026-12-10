@@ -38,7 +38,7 @@ services:
         condition: service_healthy
   profile-db:
     # Reuse the existing standalone PostgreSQL through Docker Desktop's host address.
-    # The database remains managed by profile-service/docker-compose.db.yml.
+    # The database remains managed by studymap-profile/docker-compose.db.yml.
     profiles: [managed-database]
   profile-service:
     environment:
@@ -81,7 +81,7 @@ volumes:
 # services:
 #   profile-db:
 #     # Reuse the existing standalone PostgreSQL through Docker Desktop's host address.
-#     # The database remains managed by profile-service/docker-compose.db.yml.
+#     # The database remains managed by studymap-profile/docker-compose.db.yml.
 #     profiles: [managed-database]
 #   profile-service:
 #     environment:

@@ -10,22 +10,22 @@ if ! git diff --cached --quiet; then
   exit 1
 fi
 
-submodule_path=$(git config -f .gitmodules --get submodule.api-gateway.path)
-submodule_url=$(git config -f .gitmodules --get submodule.api-gateway.url)
-submodule_branch=$(git config -f .gitmodules --get submodule.api-gateway.branch)
+submodule_path=$(git config -f .gitmodules --get submodule.studymap-gateway.path)
+submodule_url=$(git config -f .gitmodules --get submodule.studymap-gateway.url)
+submodule_branch=$(git config -f .gitmodules --get submodule.studymap-gateway.branch)
 
-if [[ "$submodule_path" != api-gateway || "$submodule_branch" != main ]]; then
-  echo "Expected api-gateway configured to track main in .gitmodules." >&2
+if [[ "$submodule_path" != studymap-gateway || "$submodule_branch" != main ]]; then
+  echo "Expected studymap-gateway configured to track main in .gitmodules." >&2
   exit 1
 fi
 
-entry=$(git ls-tree HEAD -- api-gateway)
+entry=$(git ls-tree HEAD -- studymap-gateway)
 if [[ "$entry" != '160000 commit '* ]]; then
-  echo "api-gateway is not a recorded Git submodule." >&2
+  echo "studymap-gateway is not a recorded Git submodule." >&2
   exit 1
 fi
 
-current_sha=$(git rev-parse HEAD:api-gateway)
+current_sha=$(git rev-parse HEAD:studymap-gateway)
 latest_sha=$(git ls-remote --exit-code --heads "$submodule_url" refs/heads/main | awk '{print $1}')
 if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Could not resolve exactly one API Gateway main commit." >&2
@@ -41,15 +41,15 @@ if [[ "$current_sha" == "$latest_sha" ]]; then
 fi
 
 # Gitlinks store an object ID; fetching/cloning every service is unnecessary.
-git update-index --cacheinfo 160000 "$latest_sha" api-gateway
-if [[ "$(git diff --cached --name-only)" != api-gateway ]]; then
+git update-index --cacheinfo 160000 "$latest_sha" studymap-gateway
+if [[ "$(git diff --cached --name-only)" != studymap-gateway ]]; then
   echo "Unexpected staged paths; refusing to commit." >&2
   exit 1
 fi
 
 git -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "chore: update api-gateway to ${latest_sha:0:7}"
+    commit -m "chore: update studymap-gateway to ${latest_sha:0:7}"
 
 # No force push: concurrent changes and branch rules must be respected.
 git push origin "HEAD:refs/heads/$TARGET_BRANCH"

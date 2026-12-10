@@ -4,7 +4,7 @@
 #
 # Chay:
 #   docker compose --env-file .env.local-runtime -f docker-compose.yml -f docker-compose.local.yml -f docker-compose.stripe.yml up -d --no-deps --build payment-service
-# Huong dan day du: payment-service/README.md, muc "Thanh toan the (Stripe sandbox)".
+# Huong dan day du: studymap-payment/README.md, muc "Thanh toan the (Stripe sandbox)".
 services:
   payment-service:
     environment:

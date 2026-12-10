@@ -10,22 +10,22 @@ if ! git diff --cached --quiet; then
   exit 1
 fi
 
-submodule_path=$(git config -f .gitmodules --get submodule.spring-boot-admin-server.path)
-submodule_url=$(git config -f .gitmodules --get submodule.spring-boot-admin-server.url)
-submodule_branch=$(git config -f .gitmodules --get submodule.spring-boot-admin-server.branch)
+submodule_path=$(git config -f .gitmodules --get submodule.studymap-monitor.path)
+submodule_url=$(git config -f .gitmodules --get submodule.studymap-monitor.url)
+submodule_branch=$(git config -f .gitmodules --get submodule.studymap-monitor.branch)
 
-if [[ "$submodule_path" != spring-boot-admin-server || "$submodule_branch" != main ]]; then
-  echo "Expected spring-boot-admin-server configured to track main in .gitmodules." >&2
+if [[ "$submodule_path" != studymap-monitor || "$submodule_branch" != main ]]; then
+  echo "Expected studymap-monitor configured to track main in .gitmodules." >&2
   exit 1
 fi
 
-entry=$(git ls-tree HEAD -- spring-boot-admin-server)
+entry=$(git ls-tree HEAD -- studymap-monitor)
 if [[ "$entry" != '160000 commit '* ]]; then
-  echo "spring-boot-admin-server is not a recorded Git submodule." >&2
+  echo "studymap-monitor is not a recorded Git submodule." >&2
   exit 1
 fi
 
-current_sha=$(git rev-parse HEAD:spring-boot-admin-server)
+current_sha=$(git rev-parse HEAD:studymap-monitor)
 latest_sha=$(git ls-remote --exit-code --heads "$submodule_url" refs/heads/main | awk '{print $1}')
 if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Could not resolve exactly one Spring Boot Admin Server main commit." >&2
@@ -41,15 +41,15 @@ if [[ "$current_sha" == "$latest_sha" ]]; then
 fi
 
 # Gitlinks store an object ID; fetching/cloning every service is unnecessary.
-git update-index --cacheinfo 160000 "$latest_sha" spring-boot-admin-server
-if [[ "$(git diff --cached --name-only)" != spring-boot-admin-server ]]; then
+git update-index --cacheinfo 160000 "$latest_sha" studymap-monitor
+if [[ "$(git diff --cached --name-only)" != studymap-monitor ]]; then
   echo "Unexpected staged paths; refusing to commit." >&2
   exit 1
 fi
 
 git -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "chore: update spring-boot-admin-server to ${latest_sha:0:7}"
+    commit -m "chore: update studymap-monitor to ${latest_sha:0:7}"
 
 # No force push: concurrent changes and branch rules must be respected.
 git push origin "HEAD:refs/heads/$TARGET_BRANCH"

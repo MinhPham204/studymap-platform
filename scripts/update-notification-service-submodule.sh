@@ -10,22 +10,22 @@ if ! git diff --cached --quiet; then
   exit 1
 fi
 
-submodule_path=$(git config -f .gitmodules --get submodule.notification-serice.path)
-submodule_url=$(git config -f .gitmodules --get submodule.notification-serice.url)
-submodule_branch=$(git config -f .gitmodules --get submodule.notification-serice.branch)
+submodule_path=$(git config -f .gitmodules --get submodule.studymap-notification.path)
+submodule_url=$(git config -f .gitmodules --get submodule.studymap-notification.url)
+submodule_branch=$(git config -f .gitmodules --get submodule.studymap-notification.branch)
 
-if [[ "$submodule_path" != notification-serice || "$submodule_branch" != main ]]; then
-  echo "Expected notification-serice configured to track main in .gitmodules." >&2
+if [[ "$submodule_path" != studymap-notification || "$submodule_branch" != main ]]; then
+  echo "Expected studymap-notification configured to track main in .gitmodules." >&2
   exit 1
 fi
 
-entry=$(git ls-tree HEAD -- notification-serice)
+entry=$(git ls-tree HEAD -- studymap-notification)
 if [[ "$entry" != '160000 commit '* ]]; then
-  echo "notification-serice is not a recorded Git submodule." >&2
+  echo "studymap-notification is not a recorded Git submodule." >&2
   exit 1
 fi
 
-current_sha=$(git rev-parse HEAD:notification-serice)
+current_sha=$(git rev-parse HEAD:studymap-notification)
 latest_sha=$(git ls-remote --exit-code --heads "$submodule_url" refs/heads/main | awk '{print $1}')
 if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Could not resolve exactly one Notification Service main commit." >&2
@@ -41,15 +41,15 @@ if [[ "$current_sha" == "$latest_sha" ]]; then
 fi
 
 # Gitlinks store an object ID; fetching/cloning every service is unnecessary.
-git update-index --cacheinfo 160000 "$latest_sha" notification-serice
-if [[ "$(git diff --cached --name-only)" != notification-serice ]]; then
+git update-index --cacheinfo 160000 "$latest_sha" studymap-notification
+if [[ "$(git diff --cached --name-only)" != studymap-notification ]]; then
   echo "Unexpected staged paths; refusing to commit." >&2
   exit 1
 fi
 
 git -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "chore: update notification-serice to ${latest_sha:0:7}"
+    commit -m "chore: update studymap-notification to ${latest_sha:0:7}"
 
 # No force push: concurrent changes and branch rules must be respected.
 git push origin "HEAD:refs/heads/$TARGET_BRANCH"
