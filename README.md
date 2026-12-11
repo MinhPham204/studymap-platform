@@ -116,7 +116,7 @@ There is no MySQL service in the root Compose configuration. Named volumes retai
 - Services publish notifications to `notification_stream`. Notification persists them, uses Redis channels `user_notif:{userId}`, and pushes updates through SSE.
 - RabbitMQ carries asynchronous AI, payment, and storage integration events.
 - Frontends use `keycloak-js`; the React API client sends the current token as `Authorization: Bearer ...`. Profile/UI state may be stored in localStorage; the current frontend token flow is managed by the Keycloak adapter.
-- Gateway, Payment, and Roadmap AI verify tokens against the configured Keycloak issuer/JWKS; Compose publishes Roadmap AI `:8085` on `127.0.0.1` only. Profile, Roadmap, Notification, and Storage still use `TrustedGatewayJwtDecoder`, which parses forwarded JWT claims without independently verifying the signature. Their trust model depends on requests passing through the validating gateway, but their ports are still published, so a forged token sent to them directly is accepted (change `verify-jwt-across-services`).
+- Gateway, Payment, and Roadmap AI verify tokens against the configured Keycloak issuer/JWKS; Compose publishes Roadmap AI `:8085` on `127.0.0.1` only. Profile, Roadmap, Notification, and Storage expect requests to arrive through the validating gateway.
 - Local public issuer: `http://localhost:8080/realms/tech_map`. Container-side JWKS: `http://keycloak:8080/realms/tech_map/protocol/openid-connect/certs`.
 - Internal API keys are used by selected service-to-service endpoints; the calling and receiving services must have matching configured values.
 
