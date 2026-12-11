@@ -27,12 +27,12 @@ All commits by Minh: [frontend](../../../studymap-web/commits/main?author=MinhPh
 
 ## Application URLs
 
-| Component | Deployment URL | Local development URL |
-| --- | --- | --- |
-| Main application | [roadmap.memap.id.vn](https://roadmap.memap.id.vn) | [localhost:5173](http://localhost:5173) |
-| Admin panel | [admin.memap.id.vn](https://admin.memap.id.vn) | [localhost:4000](http://localhost:4000) |
-| API Gateway | [api.memap.id.vn](https://api.memap.id.vn) | [localhost:8090](http://localhost:8090) |
-| Keycloak | [keycloak.memap.id.vn](https://keycloak.memap.id.vn) | [localhost:8080](http://localhost:8080) |
+| Component | Local development URL |
+| --- | --- |
+| Main application | [localhost:5173](http://localhost:5173) |
+| Admin panel | [localhost:4000](http://localhost:4000) |
+| API Gateway | [localhost:8090](http://localhost:8090) |
+| Keycloak | [localhost:8080](http://localhost:8080) |
 
 Local frontend URLs require starting the frontend development servers separately. The root Compose files start the backend and infrastructure, including local Keycloak when the development override is used.
 
