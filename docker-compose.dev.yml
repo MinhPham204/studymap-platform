@@ -28,6 +28,8 @@ services:
       - memap-network
   profile-service:
     environment:
+      # profile-db creates the database "profile-db"; the base file points at another name.
+      POSTGRES_DATASOURCE_URL: jdbc:postgresql://profile-db:5432/profile-db
       GATEWAY_URL: http://localhost:8090
       KEYCLOAK_IDP_URL: http://keycloak:8080
       KEYCLOAK_REALM: tech_map
