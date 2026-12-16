@@ -1,4 +1,0 @@
-schema: spec-driven
-created: 2026-11-08
-goal: Restore login access for REMOVED accounts with confirmation, audit, and
-  safe UI state updates.

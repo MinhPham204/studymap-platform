@@ -213,7 +213,6 @@ Some Java tests start a full Spring context or Testcontainers, so they need Dock
 ## Documentation
 
 - [studymap-docs](https://github.com/MinhPham204/studymap-docs): business requirements, class and sequence diagrams, user manual
-- [openspec/](openspec): specifications and the change history of each feature, written before the code
 - [keycloak/README.md](keycloak/README.md): local realm, clients and accounts
 
 ## Project structure
@@ -224,7 +223,6 @@ studymap-platform/
 ├── docker-compose.yml         # Backend services and infrastructure
 ├── docker-compose.dev.yml     # Local Keycloak, AI database, local URLs
 ├── keycloak/                  # Realm import, login theme, demo profiles
-├── openspec/                  # Feature specifications
 ├── scripts/                   # Submodule updates and demo data
 └── .github/workflows/         # Submodule updaters, started manually or by dispatch
 ```
