@@ -29,6 +29,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       GATEWAY_URL: http://localhost:8090
+      # Admin API (tạo user khi mời) phải dùng cùng Keycloak local với đăng nhập.
+      KEYCLOAK_IDP_URL: http://host.docker.internal:8080
+      FRONTEND_URL: http://localhost:5173
       SPRING_JPA_HIBERNATE_DDL_AUTO: none
       SPRING_SQL_INIT_MODE: never
   roadmap-ai-service:
@@ -59,5 +62,12 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+  storage-service:
+    environment:
+      # Uploads on this machine live in the storage-files volume; MinIO holds none of them.
+      APP_STORAGE_BACKEND: local
+      # Signs the file-scoped cookie used by the in-node video player.
+      MEDIA_TOKEN_SECRET: ${MEDIA_TOKEN_SECRET:?set MEDIA_TOKEN_SECRET in .env.local-runtime}
+      MEDIA_COOKIE_SECURE: "false"
 volumes:
   ai-postgres-data:
