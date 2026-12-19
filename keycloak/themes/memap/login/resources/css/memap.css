@@ -46,12 +46,9 @@
 .memap-login-brand img {
   width: 2.25rem;
   height: 2.25rem;
-  padding: .5rem;
-  border-radius: .75rem;
-  background: #0284c7;
+  object-fit: contain;
 }
 .memap-login-brand strong { display: block; font-size: 1.2rem; }
-.memap-login-brand strong span { color: #0284c7; }
 .memap-login-brand small {
   display: block;
   color: var(--memap-muted);
