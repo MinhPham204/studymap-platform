@@ -89,6 +89,8 @@ services:
       - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
       - KEYCLOAK_REALM=${KEYCLOAK_REALM:-tech_map}
       - GATEWAY_URL=https://api.memap.id.vn
+      # Override with the deployed frontend origin outside local development.
+      - CLASS_INVITATION_FRONTEND_URL=${CLASS_INVITATION_FRONTEND_URL:-http://localhost:5173}
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PROFILE_SERVICE_URL=http://profile-service:8082/profile
       - SECURITY_INTERNAL_API_KEY=${INTERNAL_API_KEY:-}

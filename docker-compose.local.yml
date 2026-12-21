@@ -32,6 +32,7 @@ services:
       # Admin API (tạo user khi mời) phải dùng cùng Keycloak local với đăng nhập.
       KEYCLOAK_IDP_URL: http://host.docker.internal:8080
       FRONTEND_URL: http://localhost:5173
+      CLASS_INVITATION_FRONTEND_URL: http://localhost:5173
       SPRING_JPA_HIBERNATE_DDL_AUTO: none
       SPRING_SQL_INIT_MODE: never
   roadmap-ai-service:
