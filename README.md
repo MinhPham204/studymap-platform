@@ -188,6 +188,8 @@ npm run dev
 
 Keep ports 5173 and 4000: they are the redirect URLs registered in the imported realm.
 
+A fresh install has no roadmap categories, and a category is required to create a roadmap. Sign in to the admin panel as `admin.dev`, open **Roadmap Categories**, add a group, then create at least one category.
+
 To stop the stack and keep its data:
 
 ```bash
