@@ -89,6 +89,8 @@ services:
       - KEYCLOAK_IDP_URL=${KEYCLOAK_IDP_URL:-https://keycloak.memap.id.vn}
       - KEYCLOAK_REALM=${KEYCLOAK_REALM:-tech_map}
       - GATEWAY_URL=https://api.memap.id.vn
+      # Override with the deployed frontend origin outside local development.
+      - CLASS_INVITATION_FRONTEND_URL=${CLASS_INVITATION_FRONTEND_URL:-http://localhost:5173}
       - SPRING_BOOT_ADMIN_URL=http://spring-boot-admin-server:8095
       - PROFILE_SERVICE_URL=http://profile-service:8082/profile
       - SECURITY_INTERNAL_API_KEY=${INTERNAL_API_KEY:-}
@@ -144,7 +146,7 @@ services:
       spring-boot-admin-server:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health/liveness" ]
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8083/road-map/actuator/health/readiness" ]
       interval: 30s
       timeout: 40s
       retries: 5
@@ -225,6 +227,7 @@ services:
       - STORAGE_SERVICE_URL=http://storage-service:8088/storage
       - STORAGE_MONGO_URI=mongodb://mongodb:27017/storage-db?directConnection=true
       - STORAGE_MINIO_ENDPOINT=http://minio:9000
+      - APP_STORAGE_BACKEND=minio
       - ROADMAP_GRPC_ADDRESS=static://roadmap-service:9083
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
@@ -245,7 +248,7 @@ services:
       roadmap-service:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8088/storage/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8088/storage/actuator/health/readiness" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -299,6 +302,8 @@ services:
       # The AI service verifies tokens itself; keep these identical to the api-gateway values below.
       - KEYCLOAK_ISSUER_URI=${KEYCLOAK_ISSUER_URI:-https://keycloak.memap.id.vn/realms/tech_map}
       - KEYCLOAK_JWK_SET_URI=${KEYCLOAK_JWK_SET_URI:-https://keycloak.memap.id.vn/realms/tech_map/protocol/openid-connect/certs}
+      # Lesson-plan PDFs are read from storage with the caller's own token.
+      - STORAGE_REST_URL=http://storage-service:8088/storage
       # Credit debits and refunds for AI tasks go to payment-service with the shared internal key.
       - PAYMENT_REST_URL=http://payment-service:8087/payment
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:-}

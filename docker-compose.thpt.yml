@@ -1,0 +1,7 @@
+services:
+  roadmap-service:
+    environment:
+      MONGODB_URL: "mongodb://mongodb:27017/roadmap_service_thpt?directConnection=true"
+  hocuspocus-server:
+    environment:
+      MONGODB_URL: "mongodb://mongodb:27017/roadmap_service_thpt?directConnection=true"
